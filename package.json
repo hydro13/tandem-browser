@@ -6,7 +6,7 @@
   "author": "Tandem Browser contributors",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "repository": {
     "type": "git",
@@ -79,10 +79,20 @@
     "supertest": "^7.2.2",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.56.1",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "overrides": {
-    "yauzl": "3.2.1"
+    "yauzl": "3.2.1",
+    "tar": "^8.1.6",
+    "app-builder-lib": {
+      "minimatch": "^11.0.12"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.12"
+    },
+    "@electron/rebuild": {
+      "node-gyp": "^13.2.0"
+    }
   },
   "productName": "Tandem Browser",
   "build": {
