@@ -265,7 +265,8 @@ export function registerMediaRoutes(router: Router, ctx: RouteContext): void {
       res.status(404).json({ error: 'Image not found' });
       return;
     }
-    res.sendFile(filePath);
+    // The data dir (~/.tandem) is a dot directory; Express 5 refuses those by default.
+    res.sendFile(filePath, { dotfiles: 'allow' });
   });
 
   /** Set Wingman typing indicator */

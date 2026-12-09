@@ -326,6 +326,29 @@ describe('Media Routes', () => {
       // The important thing is that our route guards passed (no 400/404 from our code)
       expect(ctx.panelManager.getImagePath).toHaveBeenCalledWith('valid.png');
     });
+
+    it('serves images stored under a dot directory such as ~/.tandem', async () => {
+      const realFs = await vi.importActual<typeof fs>('fs');
+      const os = await import('os');
+      const path = await import('path');
+      const dir = realFs.mkdtempSync(path.join(os.tmpdir(), 'tandem-media-'));
+      const dotDir = path.join(dir, '.tandem', 'chat-images');
+      realFs.mkdirSync(dotDir, { recursive: true });
+      const imagePath = path.join(dotDir, 'dot.png');
+      realFs.writeFileSync(imagePath, 'png-bytes');
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(ctx.panelManager.getImagePath).mockReturnValue(imagePath);
+
+      try {
+        const res = await request(app).get('/chat/image/dot.png').buffer(true);
+
+        expect(res.status).toBe(200);
+        expect(Buffer.from(res.body).toString()).toBe('png-bytes');
+      } finally {
+        // Windows may still hold the served file briefly after the response ends.
+        realFs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+      }
+    });
   });
 
   describe('POST /chat/typing', () => {

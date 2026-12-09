@@ -11,6 +11,7 @@ import { detectApiAddresses, writeApiEndpointBootstrap } from '../config/api-end
 import type { BrowserWindow } from 'electron';
 import type { ManagerRegistry } from '../registry';
 import type { RouteContext } from './context';
+import { defaultBody } from './middleware/default-body';
 import { registerBrowserRoutes } from './routes/browser';
 import { registerTabRoutes } from './routes/tabs';
 import { registerSnapshotRoutes } from './routes/snapshots';
@@ -170,6 +171,7 @@ export class TandemAPI {
       exposedHeaders: ['Mcp-Session-Id'],
     }));
     this.app.use(express.json({ limit: '50mb' }));
+    this.app.use(defaultBody);
     this.app.use(createRateLimitMiddleware({
       bucket: 'global-api',
       windowMs: 60_000,
