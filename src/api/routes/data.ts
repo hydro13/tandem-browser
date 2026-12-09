@@ -316,8 +316,11 @@ export function registerDataRoutes(router: Router, ctx: RouteContext): void {
     }
   });
 
-  router.post('/import/chrome/bookmarks', (_req: Request, res: Response) => {
+  router.post('/import/chrome/bookmarks', (req: Request, res: Response) => {
     try {
+      if (typeof req.body?.profile === 'string' && req.body.profile) {
+        ctx.chromeImporter.setProfile(req.body.profile);
+      }
       const result = ctx.chromeImporter.importBookmarks();
       // Reload BookmarkManager so it picks up the imported data
       ctx.bookmarkManager.reload();
@@ -356,11 +359,16 @@ export function registerDataRoutes(router: Router, ctx: RouteContext): void {
 
   router.post('/import/chrome/sync/start', (req: Request, res: Response) => {
     try {
-      if (req.body.profile) {
+      if (typeof req.body?.profile === 'string' && req.body.profile) {
         ctx.chromeImporter.setProfile(req.body.profile);
       }
       const started = ctx.chromeImporter.startSync();
-      res.json({ ok: started, syncing: ctx.chromeImporter.isSyncing() });
+      if (started) ctx.bookmarkManager.reload();
+      res.json({
+        ok: started,
+        syncing: ctx.chromeImporter.isSyncing(),
+        ...(started ? {} : { error: 'No Chrome bookmarks found for the selected profile' }),
+      });
     } catch (e) {
       handleRouteError(res, e);
     }

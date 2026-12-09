@@ -163,7 +163,8 @@ describe('selectPlatform', () => {
       const imported = JSON.parse(fs.readFileSync(path.join(tandemDataDir, 'bookmarks.json'), 'utf-8'));
 
       expect(result).toMatchObject({ ok: true, count: 1 });
-      expect(imported.bookmarks[0].children[0].url).toBe('https://tandem.local/');
+      expect(imported.bookmarks[0].id).toBe('chrome-import');
+      expect(imported.bookmarks[0].children[0].children[0].url).toBe('https://tandem.local/');
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

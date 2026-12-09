@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import type { ConfigManager } from '../config/manager';
 import { tandemDir } from '../utils/paths';
 import { createLogger } from '../utils/logger';
@@ -8,6 +9,19 @@ import { selectPlatform } from '../platform';
 import type { ChromeImportAdapter } from '../platform/types';
 
 const log = createLogger('ChromeImport');
+
+const CHROME_BOOKMARK_ROOT_KEYS = ['bookmark_bar', 'other', 'synced'] as const;
+const CHROME_IMPORT_FOLDER_ID = 'chrome-import';
+const CHROME_IMPORT_FOLDER_NAME = 'Imported from Chrome';
+/** Milliseconds between 1601-01-01 (Chrome/Windows epoch) and 1970-01-01. */
+const CHROME_EPOCH_OFFSET_MS = 11644473600000;
+
+/** Chrome stores timestamps as microseconds since 1601; Tandem uses epoch milliseconds. */
+function chromeTimeToEpochMs(value: unknown): number {
+  const micros = Number(value);
+  if (!Number.isFinite(micros) || micros <= 0) return Date.now();
+  return Math.round(micros / 1000 - CHROME_EPOCH_OFFSET_MS);
+}
 
 /**
  * ChromeImporter — Import and sync bookmarks, history, and cookies from Google Chrome.
@@ -109,7 +123,7 @@ export class ChromeImporter {
         // Chrome profiles are 'Default', 'Profile 1', 'Profile 2', etc.
         if (entry.name === 'Default' || entry.name.startsWith('Profile ')) {
           const profilePaths = this.resolveChromeProfileDataPaths(entry.name);
-          const hasBookmarks = fs.existsSync(profilePaths.bookmarksPath);
+          const hasBookmarks = this.getExistingBookmarkFiles(profilePaths).length > 0;
 
           // Try to read profile name from Preferences
           let displayName = entry.name;
@@ -138,13 +152,14 @@ export class ChromeImporter {
     }
   }
 
-  /** Start watching Chrome Bookmarks file for changes */
+  /** Start watching Chrome's bookmark files (local + Google account) for changes */
   startSync(): boolean {
     if (this.watcher) return true; // Already watching
 
-    const bookmarksPath = this.getCurrentChromeProfileDataPaths().bookmarksPath;
-    if (!fs.existsSync(bookmarksPath)) {
-      log.warn('📚 Chrome Bookmarks not found at:', bookmarksPath);
+    const profilePaths = this.getCurrentChromeProfileDataPaths();
+    const bookmarkFiles = this.getExistingBookmarkFiles(profilePaths);
+    if (bookmarkFiles.length === 0) {
+      log.warn('📚 Chrome Bookmarks not found at:', profilePaths.bookmarksPath);
       return false;
     }
 
@@ -152,30 +167,33 @@ export class ChromeImporter {
     const initial = this.importBookmarks();
     if (initial.ok) {
       log.info(`📚 Chrome bookmark sync started — ${initial.count} bookmarks imported from ${path.basename(this.chromeProfilePath)}`);
-      // Store hash to detect real changes
-      try {
-        this.lastSyncHash = fs.readFileSync(bookmarksPath, 'utf-8').length.toString();
-      } catch { /* ignore */ }
+      this.lastSyncHash = this.hashBookmarkFiles(profilePaths);
     }
 
-    // Watch for changes
+    // Watch the profile directory rather than individual files: Chrome replaces
+    // the files atomically on save, and AccountBookmarks may appear only after
+    // the user signs in.
+    const watchedNames = new Set([
+      path.basename(profilePaths.bookmarksPath),
+      path.basename(profilePaths.accountBookmarksPath),
+    ]);
     try {
-      this.watcher = fs.watch(bookmarksPath, (eventType) => {
-        if (eventType !== 'change') return;
+      this.watcher = fs.watch(profilePaths.profilePath, (_eventType, filename) => {
+        if (filename && !watchedNames.has(String(filename))) return;
 
         // Debounce — Chrome writes the file multiple times per save
         if (this.syncDebounce) clearTimeout(this.syncDebounce);
         this.syncDebounce = setTimeout(() => {
           try {
-            // Check if file actually changed (Chrome touches it often)
-            const content = fs.readFileSync(bookmarksPath, 'utf-8');
-            const hash = content.length.toString();
+            const hash = this.hashBookmarkFiles(profilePaths);
             if (hash === this.lastSyncHash) return;
             this.lastSyncHash = hash;
 
             const result = this.importBookmarks();
             if (result.ok) {
               log.info(`📚 Chrome bookmarks synced — ${result.count} bookmarks`);
+            } else {
+              log.warn('📚 Chrome bookmark sync failed:', result.error);
             }
           } catch (e) {
             log.warn('📚 Chrome bookmark sync failed:', e instanceof Error ? e.message : String(e));
@@ -228,47 +246,72 @@ export class ChromeImporter {
     };
   }
 
-  /** Import Chrome bookmarks → ~/.tandem/bookmarks.json */
+  /**
+   * Import Chrome bookmarks into ~/.tandem/bookmarks.json.
+   *
+   * Reads both the local `Bookmarks` file and the Google-account
+   * `AccountBookmarks` file, merges matching roots, skips duplicate URLs, and
+   * places the result in a single "Imported from Chrome" folder. Bookmarks the
+   * user created in Tandem itself are left untouched; only the previous import
+   * folder is replaced.
+   */
   importBookmarks(): { ok: boolean; count: number; error?: string } {
     try {
-      const bookmarksPath = this.getCurrentChromeProfileDataPaths().bookmarksPath;
-      if (!fs.existsSync(bookmarksPath)) {
-        return { ok: false, count: 0, error: 'Chrome Bookmarks file not found' };
+      const profilePaths = this.getCurrentChromeProfileDataPaths();
+      const sources = this.getExistingBookmarkFiles(profilePaths);
+      if (sources.length === 0) {
+        return { ok: false, count: 0, error: `Chrome Bookmarks file not found in profile "${path.basename(profilePaths.profilePath)}"` };
       }
 
-      const raw = JSON.parse(fs.readFileSync(bookmarksPath, 'utf-8'));
-      const roots = raw.roots || {};
-      const bookmarks: ChromeBookmark[] = [];
-
-      // Parse bookmark_bar, other, synced
-      for (const key of ['bookmark_bar', 'other', 'synced']) {
-        if (roots[key]) {
-          const parsed = this.parseBookmarkNode(roots[key]);
-          if (parsed) bookmarks.push(parsed);
+      const seenUrls = new Set<string>();
+      const roots = new Map<string, ChromeBookmark>();
+      for (const source of sources) {
+        const raw = JSON.parse(fs.readFileSync(source.path, 'utf-8')) as { roots?: Record<string, unknown> };
+        const fileRoots = raw.roots || {};
+        for (const key of CHROME_BOOKMARK_ROOT_KEYS) {
+          const node = fileRoots[key] as Record<string, unknown> | undefined;
+          if (!node) continue;
+          const parsed = this.parseBookmarkNode(node, source.idPrefix, seenUrls);
+          if (!parsed) continue;
+          const existingRoot = roots.get(key);
+          if (existingRoot) {
+            existingRoot.children = [...(existingRoot.children ?? []), ...(parsed.children ?? [])];
+          } else {
+            roots.set(key, parsed);
+          }
         }
       }
 
-      // Count total bookmarks
-      let count = 0;
-      const countBookmarks = (nodes: ChromeBookmark[]) => {
-        for (const node of nodes) {
-          if (node.type === 'url') count++;
-          if (node.children) countBookmarks(node.children);
-        }
+      const importedRoots = [...roots.values()].filter(root => (root.children?.length ?? 0) > 0);
+      const count = seenUrls.size;
+      const importFolder: ChromeBookmark = {
+        id: CHROME_IMPORT_FOLDER_ID,
+        name: CHROME_IMPORT_FOLDER_NAME,
+        type: 'folder',
+        dateAdded: Date.now(),
+        children: importedRoots,
       };
-      countBookmarks(bookmarks);
 
-      // Load existing bookmarks.json and merge
+      // Load existing bookmarks.json and replace only the previous import
       const outputPath = resolvePathWithinRoot(this.tandemDir, 'bookmarks.json');
-      let existing: { bookmarks: ChromeBookmark[]; importedFrom?: string } = { bookmarks: [] };
+      let existing: { bookmarks: ChromeBookmark[]; importedFrom?: string; lastModified?: string } = { bookmarks: [] };
       if (fs.existsSync(outputPath)) {
         try {
           existing = JSON.parse(fs.readFileSync(outputPath, 'utf-8'));
+          if (!Array.isArray(existing.bookmarks)) existing.bookmarks = [];
         } catch { /* overwrite */ }
       }
 
-      existing.bookmarks = bookmarks;
+      const hasImportFolder = existing.bookmarks.some(b => b.id === CHROME_IMPORT_FOLDER_ID);
+      // Older versions replaced the whole store with raw Chrome roots and marked
+      // it importedFrom=chrome; that content is a previous import, not user data.
+      const kept = hasImportFolder || existing.importedFrom !== 'chrome'
+        ? existing.bookmarks.filter(b => b.id !== CHROME_IMPORT_FOLDER_ID)
+        : [];
+
+      existing.bookmarks = [...kept, importFolder];
       existing.importedFrom = 'chrome';
+      existing.lastModified = new Date().toISOString();
       fs.writeFileSync(outputPath, JSON.stringify(existing, null, 2));
 
       return { ok: true, count };
@@ -278,26 +321,48 @@ export class ChromeImporter {
     }
   }
 
-  /** Parse a Chrome bookmark node recursively */
-  private parseBookmarkNode(node: Record<string, unknown>): ChromeBookmark | null {
+  private getExistingBookmarkFiles(
+    profilePaths: ReturnType<ChromeImportAdapter['resolveProfileDataPaths']>,
+  ): Array<{ path: string; idPrefix: string }> {
+    return [
+      { path: profilePaths.bookmarksPath, idPrefix: 'chrome-' },
+      { path: profilePaths.accountBookmarksPath, idPrefix: 'chrome-account-' },
+    ].filter(source => fs.existsSync(source.path));
+  }
+
+  private hashBookmarkFiles(profilePaths: ReturnType<ChromeImportAdapter['resolveProfileDataPaths']>): string {
+    const hash = crypto.createHash('sha1');
+    for (const source of this.getExistingBookmarkFiles(profilePaths)) {
+      hash.update(source.path);
+      hash.update(fs.readFileSync(source.path));
+    }
+    return hash.digest('hex');
+  }
+
+  /** Parse a Chrome bookmark node recursively, skipping URLs already in `seenUrls`. */
+  private parseBookmarkNode(node: Record<string, unknown>, idPrefix: string, seenUrls: Set<string>): ChromeBookmark | null {
     if (!node || !node.name) return null;
 
     const type = node.type === 'folder' ? 'folder' : 'url';
     const bookmark: ChromeBookmark = {
-      id: String(node.id || ''),
+      id: `${idPrefix}${String(node.id || '')}`,
       name: String(node.name || ''),
       type,
-      dateAdded: node.date_added ? Number(node.date_added) : undefined,
+      dateAdded: chromeTimeToEpochMs(node.date_added),
     };
 
-    if (type === 'url' && node.url) {
-      bookmark.url = String(node.url);
+    if (type === 'url') {
+      if (!node.url) return null;
+      const url = String(node.url);
+      if (seenUrls.has(url)) return null;
+      seenUrls.add(url);
+      bookmark.url = url;
     }
 
     if (node.children && Array.isArray(node.children)) {
       bookmark.children = [];
       for (const child of node.children) {
-        const parsed = this.parseBookmarkNode(child as Record<string, unknown>);
+        const parsed = this.parseBookmarkNode(child as Record<string, unknown>, idPrefix, seenUrls);
         if (parsed) bookmark.children.push(parsed);
       }
     }
