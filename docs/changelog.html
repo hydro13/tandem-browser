@@ -122,7 +122,7 @@ footer a:hover{color:var(--text2)}
 <div class="release-meta">v1.11.7 &middot; 2026-12-09 &middot; covers v1.11.0 to v1.11.7 &middot; <a href="https://github.com/hydro13/tandem-browser/releases/tag/v1.11.7">View on GitHub &rarr;</a></div>
 </header>
 <div class="release-body">
-<p>The first binary release since v1.10.0. It collects everything from v1.11.0 to v1.11.7: a configurable Agent API port, a security-audit hardening pass, the agent bootstrap contract, and the December 2026 dependency and blocklist work. Windows 11 x64 builds remain unsigned.</p>
+<p>The first binary release since v1.10.0. It collects everything from v1.11.0 to v1.11.7: a configurable Agent API port, a security-audit hardening pass, the agent bootstrap contract, and the December 2026 dependency and blocklist work. It ships a signed and notarized macOS Apple Silicon DMG; Windows 11 x64 builds remain unsigned.</p>
 <h4>Security blocklists</h4>
 <ul>
   <li><strong>abuse.ch feeds work again</strong> — abuse.ch retired its keyless downloads on 2026-10-21. URLhaus and ThreatFox now use the abuse.ch v2 exports with a free personal Auth-Key from <a href="https://auth.abuse.ch/">auth.abuse.ch</a>. Set it in <code>TANDEM_ABUSECH_AUTH_KEY</code> or on one line in <code>~/.tandem/security/abusech-auth-key</code>. Without a key these sources are skipped instead of failing every hour.</li>

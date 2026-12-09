@@ -83,7 +83,7 @@ Last updated: December 9, 2026
 
 - [ ] Full multi-profile UX on top or the existing `SessionManager` isolation model
 - [ ] Windows signing and auto-update production readiness: Windows installer and portable builds are official but currently unsigned; code signing and end-to-end automatic update installation validation remain follow-up work.
-- [ ] Repeatable signed and notarized macOS DMG release for current versions; the only published macOS build is the signed `v1.0.0` DMG
+- [ ] Automated signed and notarized macOS DMG release (CI workflow); signed DMGs for `v1.0.0` and `v1.11.7` were built by hand following `docs/release-macos.md`
 - [ ] AppImage build for Linux
 - [x] Documentation site (tandembrowser.org via GitHub Pages from `docs/`)
 - [ ] Firefox import

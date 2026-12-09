@@ -146,8 +146,10 @@ tandem-browser/
   - **Windows 11 x64:** official but **unsigned** installer and portable
     builds, produced by `.github/workflows/release-win.yml` when a `v*` tag is
     pushed (or on manual dispatch). Always label them unsigned.
-  - **macOS Apple Silicon:** a signed and notarized DMG exists for `v1.0.0`;
-    later macOS builds are not published or automated yet.
+  - **macOS Apple Silicon:** signed and notarized DMGs are published for
+    `v1.0.0` and `v1.11.7`. They are built and notarized by hand on Robin's
+    Mac (see `docs/release-macos.md`); there is no macOS release workflow, so
+    not every tagged release has a DMG.
   - **Linux:** best-effort, source only.
 - Release links in README and on the website point to `releases/latest`, not
   to a fixed tag, so they do not go stale between releases.

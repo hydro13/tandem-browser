@@ -148,6 +148,7 @@ Each module is a self-contained subsystem with its own manager.
 |------|----------|
 | [api-current.md](api-current.md) | Current API notes for live features |
 | [platform-support.md](platform-support.md) | Platform capability matrix (macOS, Windows, Linux) |
+| [release-macos.md](release-macos.md) | Manual signed + notarized macOS DMG build and upload |
 | [public-launch.md](public-launch.md) | Launch copy, taglines, GitHub topics |
 
 ### Archive (Historical)
