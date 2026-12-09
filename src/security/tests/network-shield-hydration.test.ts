@@ -40,6 +40,7 @@ describe('NetworkShield fast-start hydration', () => {
     }
     mockedPaths.root = '';
     vi.clearAllMocks();
+    delete process.env.TANDEM_ABUSECH_AUTH_KEY;
   });
 
   it('loads the startup snapshot immediately and swaps to hydrated cache data later', async () => {
@@ -59,7 +60,12 @@ describe('NetworkShield fast-start hydration', () => {
       'utf-8',
     );
     fs.writeFileSync(path.join(blocklistDir, 'phishing.txt'), 'fresh.example\n', 'utf-8');
-    fs.writeFileSync(path.join(blocklistDir, 'urlhaus.txt'), 'http://10.0.0.1/payload\n', 'utf-8');
+    fs.writeFileSync(
+      path.join(blocklistDir, 'urlhaus-recent.csv'),
+      '# id,dateadded,url,url_status\n"1","2026-03-07 00:00:00","http://10.0.0.1/payload","online"\n',
+      'utf-8',
+    );
+    process.env.TANDEM_ABUSECH_AUTH_KEY = 'test-key';
 
     const { db, setBlocklistMeta } = createDbStub();
     const shield = new NetworkShield(db);

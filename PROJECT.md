@@ -35,7 +35,7 @@ The security layer exists because when an AI has access to your browser, your th
 Data stays local. Sessions are isolated. Nothing leaves the machine through Tandem Browser without going through a filter first.
 
 **GitHub:** `hydro13/tandem-browser`  
-**Current version:** `1.11.4`
+**Current version:** `1.11.5`
 **Repository status:** Public developer preview  
 **Started:** February 11, 2026
 
@@ -143,7 +143,7 @@ Eight independent layers that run before anything reaches the page:
 
 | Layer | Name | What it does |
 |-------|------|-------------|
-| 1 | NetworkShield | Curated phishing, malware, and malicious-infrastructure feeds (URLhaus, Phishing Database, OpenPhish, ThreatFox, Steven Black). Blocks at request level before page load |
+| 1 | NetworkShield | Curated phishing, malware, and malicious-infrastructure feeds (CERT Polska, Phishing Database, OpenPhish, Steven Black, plus URLhaus and ThreatFox with a user-supplied abuse.ch Auth-Key). Blocks at request level before page load |
 | 2 | OutboundGuard | Scans POST body for credential exfiltration, blocks known tracker domains |
 | 3 | ContentAnalyzer | Typosquatting detection, script analysis, risk score 0-100 per page |
 | 4 | ScriptGuard | CDP-based script fingerprinting, detects keyloggers and crypto miners |

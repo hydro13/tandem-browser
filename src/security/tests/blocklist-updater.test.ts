@@ -108,10 +108,12 @@ describe('BlocklistUpdater tiered refresh', () => {
     mockedPaths.root = '';
     db = createDbStub();
     vi.restoreAllMocks();
+    delete process.env.TANDEM_ABUSECH_AUTH_KEY;
   });
 
   it('updates only due sources and records failures per source', async () => {
     mockedPaths.root = fs.mkdtempSync(path.join(os.tmpdir(), 'tandem-updater-'));
+    process.env.TANDEM_ABUSECH_AUTH_KEY = 'test-key';
 
     const shield = { reload: vi.fn() };
     const updater = new BlocklistUpdater(db as never, shield as never);
@@ -122,8 +124,12 @@ describe('BlocklistUpdater tiered refresh', () => {
     const threatfoxDomainsSource = getSource('threatfox-domains');
     const threatfoxUrlsSource = getSource('threatfox-urls');
     const stevenblackSource = getSource('stevenblack');
+    const certplSource = getSource('certpl');
 
     db.setBlocklistSourceFreshness(phishingSource.name, {
+      lastUpdated: new Date(now - 60_000).toISOString(),
+    });
+    db.setBlocklistSourceFreshness(certplSource.name, {
       lastUpdated: new Date(now - 60_000).toISOString(),
     });
     db.setBlocklistSourceFreshness(openPhishSource.name, {
@@ -140,8 +146,11 @@ describe('BlocklistUpdater tiered refresh', () => {
     });
 
     vi.spyOn(updater as any, 'download').mockImplementation(async (url: string) => {
-      if (url === urlhausSource.url) {
-        return 'http://malware.example/path\n';
+      if (url === urlhausSource.url.replace('{authKey}', 'test-key')) {
+        return [
+          '# id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter',
+          '"1","2026-03-07 11:00:00","http://malware.example/path","online","2026-03-07 11:00:00","malware_download","elf","https://urlhaus.abuse.ch/url/1/","tester"',
+        ].join('\n');
       }
       if (url === stevenblackSource.url) {
         throw new Error('weekly feed down');
@@ -195,6 +204,7 @@ describe('BlocklistUpdater tiered refresh', () => {
 
   it('reports source freshness based on the configured tier cadence', () => {
     mockedPaths.root = fs.mkdtempSync(path.join(os.tmpdir(), 'tandem-updater-'));
+    process.env.TANDEM_ABUSECH_AUTH_KEY = 'test-key';
 
     const shield = { reload: vi.fn() };
     const updater = new BlocklistUpdater(db as never, shield as never);
@@ -231,6 +241,7 @@ describe('BlocklistUpdater tiered refresh', () => {
       { name: urlhausSource.name, refreshTier: 'hourly', due: false },
       { name: phishingSource.name, refreshTier: 'daily', due: true },
       { name: openPhishSource.name, refreshTier: 'daily', due: false },
+      { name: 'certpl', refreshTier: 'hourly', due: true },
       { name: threatfoxDomainsSource.name, refreshTier: 'hourly', due: true },
       { name: threatfoxUrlsSource.name, refreshTier: 'hourly', due: false },
       { name: stevenblackSource.name, refreshTier: 'weekly', due: true },
@@ -253,5 +264,68 @@ describe('BlocklistUpdater tiered refresh', () => {
 
     expect(domains.domains).toEqual(['fernsecur.windfield.in.net']);
     expect(urls.domains).toEqual(['evil.example']);
+  });
+  it('disables abuse.ch sources without an auth key and purges their stored data', async () => {
+    mockedPaths.root = fs.mkdtempSync(path.join(os.tmpdir(), 'tandem-updater-'));
+    const blocklistDir = path.join(mockedPaths.root, 'security', 'blocklists');
+
+    const shield = { reload: vi.fn() };
+    const updater = new BlocklistUpdater(db as never, shield as never);
+    const urlhausSource = getSource('urlhaus');
+    db.syncBlocklistSource(urlhausSource.name, ['stale.example'], 'malware');
+    fs.writeFileSync(path.join(blocklistDir, urlhausSource.cacheFileName), 'stale', 'utf-8');
+    fs.writeFileSync(path.join(blocklistDir, 'urlhaus.txt'), 'http://stale.example/\n', 'utf-8');
+
+    const download = vi.spyOn(updater as any, 'download').mockResolvedValue('keyless.example\n');
+    const result = await updater.update();
+
+    const downloaded = download.mock.calls.map(([url]) => url as string);
+    expect(downloaded.some((url) => url.includes('abuse.ch'))).toBe(false);
+    expect(result.sources.map((source) => source.name)).not.toContain('urlhaus');
+    expect(db.isDomainBlocked('stale.example')).toEqual({ blocked: false });
+    expect(fs.existsSync(path.join(blocklistDir, urlhausSource.cacheFileName))).toBe(false);
+    expect(fs.existsSync(path.join(blocklistDir, 'urlhaus.txt'))).toBe(false);
+
+    const urlhausStatus = updater.getSourceStatuses().find((status) => status.name === 'urlhaus');
+    expect(urlhausStatus?.enabled).toBe(false);
+    expect(urlhausStatus?.due).toBe(false);
+    expect(urlhausStatus?.disabledReason).toContain('TANDEM_ABUSECH_AUTH_KEY');
+  });
+
+  it('reads the abuse.ch auth key from the key file and puts it in the download path', async () => {
+    mockedPaths.root = fs.mkdtempSync(path.join(os.tmpdir(), 'tandem-updater-'));
+    fs.mkdirSync(path.join(mockedPaths.root, 'security'), { recursive: true });
+    fs.writeFileSync(path.join(mockedPaths.root, 'security', 'abusech-auth-key'), 'file-key\n', 'utf-8');
+
+    const shield = { reload: vi.fn() };
+    const updater = new BlocklistUpdater(db as never, shield as never);
+    const download = vi.spyOn(updater as any, 'download').mockResolvedValue('');
+    await updater.update();
+
+    const downloaded = download.mock.calls.map(([url]) => url as string);
+    expect(downloaded).toContain('https://urlhaus-api.abuse.ch/v2/files/exports/file-key/recent.csv');
+    expect(downloaded).toContain('https://threatfox-api.abuse.ch/v2/files/exports/file-key/recent.csv');
+    expect(updater.getSourceStatuses().every((status) => status.enabled)).toBe(true);
+  });
+
+  it('keeps only online URLs from the URLhaus CSV export', () => {
+    const feed = [
+      '################################################################',
+      '# abuse.ch URLhaus Database Dump (CSV - recent URLs only)      #',
+      '################################################################',
+      '# id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter',
+      '"3","2026-03-07 11:00:00","http://online.example/a","online","2026-03-07 11:00:00","malware_download","elf","https://urlhaus.abuse.ch/url/3/","tester"',
+      '"2","2026-03-07 10:00:00","http://offline.example/b","offline","","malware_download","elf","https://urlhaus.abuse.ch/url/2/","tester"',
+      '"1","2026-03-07 09:00:00","http://10.0.0.9:8080/c","online","2026-03-07 09:00:00","malware_download","elf","https://urlhaus.abuse.ch/url/1/","tester"',
+    ].join('\n');
+
+    const parsed = parseBlocklistContent(getSource('urlhaus'), feed);
+    expect(parsed.domains).toEqual(['online.example', '10.0.0.9']);
+    expect(parsed.blockedIpOrigins).toEqual(['10.0.0.9:8080']);
+  });
+
+  it('parses the CERT Polska warning list as plain domains', () => {
+    const parsed = parseBlocklistContent(getSource('certpl'), 'bad-bank.example\nfake-parcel.example\n');
+    expect(parsed.domains).toEqual(['bad-bank.example', 'fake-parcel.example']);
   });
 });

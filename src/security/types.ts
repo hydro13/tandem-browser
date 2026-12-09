@@ -50,6 +50,7 @@ export type BlocklistRefreshTier = 'hourly' | 'daily' | 'weekly';
 export type BlocklistCategory = 'phishing' | 'malware' | 'tracker';
 export type BlocklistSourceSignal = 'high' | 'curated' | 'legacy';
 export type BlocklistSourceScope = 'core_security' | 'legacy_carryover';
+export type BlocklistAuthKeyKind = 'abusech';
 export type BlocklistFilterValue = string | number | boolean;
 
 export const BLOCKLIST_REFRESH_INTERVALS_MS: Record<BlocklistRefreshTier, number> = {
@@ -117,6 +118,12 @@ export interface BlocklistSourceDefinition {
   refreshTier: BlocklistRefreshTier;
   signal: BlocklistSourceSignal;
   scope: BlocklistSourceScope;
+  /**
+   * Credential the source needs. The `url` then carries an `{authKey}`
+   * placeholder that is filled in at download time; without a configured key
+   * the source is disabled and its stored entries are purged.
+   */
+  authKey?: BlocklistAuthKeyKind;
 }
 
 export interface ParsedBlocklistSource {
@@ -136,6 +143,9 @@ export interface BlocklistSourceFreshness {
   consecutiveFailures: number;
   nextDueAt: string | null;
   due: boolean;
+  /** False when the source needs a credential that is not configured. */
+  enabled?: boolean;
+  disabledReason?: string | null;
 }
 
 export interface BlocklistSourceUpdateResult {
