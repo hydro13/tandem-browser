@@ -8,6 +8,22 @@ It is based on the current code in `src/api/routes/` and related modules.
 Tandem currently exposes `302` HTTP routes across the API and security route
 modules.
 
+## Blocklist Sources (v1.11.5)
+
+`GET /security/status` (field `blocklistSources`) and
+`GET /security/blocklist/stats` (field `sources`) return one entry per
+NetworkShield feed with its freshness plus:
+
+- `enabled` — `false` when the source cannot run, for example URLhaus and
+  ThreatFox without an abuse.ch Auth-Key
+- `disabledReason` — why the source is disabled, or `null`
+- `due` — always `false` for a disabled source
+
+The abuse.ch key is read from `TANDEM_ABUSECH_AUTH_KEY` or from a single line
+in `~/.tandem/security/abusech-auth-key`. Disabled sources have their stored
+entries and cache files purged, so stale data does not keep blocking. Keyless
+sources: CERT Polska, OpenPhish, Phishing Database, and Steven Black.
+
 ## New in v0.75.0
 
 ### `POST /behavior/recompile`
