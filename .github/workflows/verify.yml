@@ -29,6 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Electron >= 42 no longer downloads its binary in postinstall; fetch it
+      # up front so no test or smoke step triggers a lazy download mid-run.
+      - name: Download Electron binary
+        run: npx --no install-electron
+
       - name: Run repository verification
         run: npm run verify
 
