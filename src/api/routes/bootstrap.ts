@@ -296,7 +296,7 @@ See \`GET ${baseUrl}/agent/manifest\` for the full list of 300+ endpoints.
           removeBinding: { method: 'DELETE', path: '/pairing/bindings/:id', description: 'Remove binding from active list', auth: 'required' },
         },
         browser: {
-          status: { method: 'GET', path: '/status', description: 'Browser ready state, active tab, viewport', auth: 'none' },
+          status: { method: 'GET', path: '/status', description: 'Browser ready state, active tab, viewport (without a token: only ready and version)', auth: 'none' },
           navigate: { method: 'POST', path: '/navigate', description: 'Navigate to URL' },
           pageContent: { method: 'GET', path: '/page-content', description: 'Extract page text content' },
           pageHtml: { method: 'GET', path: '/page-html', description: 'Get page HTML' },

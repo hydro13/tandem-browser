@@ -2,6 +2,18 @@
 
 All notable changes to Tandem Browser will be documented in this file.
 
+## [v1.11.9] - 2026-12-09
+
+### Security
+
+- **`GET /status` no longer shows the active tab to unauthenticated callers**
+  (`src/api/routes/misc.ts`). `/status` stays public as a health check, but the
+  API listens on all interfaces, so anyone on the LAN or tailnet could read the
+  active tab's URL and title. Without a Bearer token it now returns only
+  `ready` and `version`; the active tab, viewport, tab count and Cloudflare
+  policy need the local api-token or a paired-agent token. Without a token it
+  also no longer runs JavaScript in the active tab.
+
 ## [v1.11.8] - 2026-12-09
 
 ### Security
