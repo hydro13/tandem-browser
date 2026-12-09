@@ -29,6 +29,8 @@ export interface ChromeImportAdapter {
   resolveProfileDataPaths(profileDir: string): {
     profilePath: string;
     bookmarksPath: string;
+    /** Chrome keeps Google-account bookmarks in a separate file since the 2025 bookmark sync change. */
+    accountBookmarksPath: string;
     historyPath: string;
     cookiesPath: string;
     preferencesPath: string;

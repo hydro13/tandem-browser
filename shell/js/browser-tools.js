@@ -138,9 +138,25 @@
     function openSettings() {
       const shellPath = window.location.href.replace(/\/[^/]*$/, '');
       const settingsUrl = window.__tandemInternalUrl ? window.__tandemInternalUrl(shellPath + '/settings.html') : shellPath + '/settings.html';
+      openInternalPage(settingsUrl);
+    }
+
+    // Internal shell pages only receive the local API token through the
+    // ShellApiAuth request hook, which is attached to the default
+    // `persist:tandem` session. Loading them into a tab that lives in another
+    // partition (Cloudflare no-touch, named sessions) leaves every API call
+    // unauthenticated, so open them in a fresh default-session tab instead.
+    function openInternalPage(url) {
       const entry = getActiveEntry();
-      if (entry) {
-        entry.webview.loadURL(settingsUrl);
+      const partition = entry?.webview?.getAttribute('partition') || 'persist:tandem';
+      if (entry && partition === 'persist:tandem') {
+        entry.webview.loadURL(url);
+        return;
+      }
+      if (window.tandem?.newTab) {
+        void window.tandem.newTab(url);
+      } else if (entry) {
+        entry.webview.loadURL(url);
       }
     }
 
@@ -719,8 +735,7 @@
     function openHistoryPage() {
       const shellPath = window.location.href.replace(/\/[^/]*$/, '');
       const historyUrl = window.__tandemInternalUrl ? window.__tandemInternalUrl(shellPath + '/history.html') : shellPath + '/history.html';
-      const entry = getActiveEntry();
-      if (entry) entry.webview.loadURL(historyUrl);
+      openInternalPage(historyUrl);
     }
 
     function isNewtabUrl(url) {

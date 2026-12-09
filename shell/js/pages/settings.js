@@ -5,6 +5,15 @@ let googlePhotosStatus = {};
 // ═══ Load config ═══
 let config = {};
 
+async function loadAppVersion() {
+  try {
+    const res = await fetch(`${API}/agent/version`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.version) document.getElementById('app-version').textContent = `v${data.version}`;
+  } catch { /* API not ready */ }
+}
+
 async function loadConfig() {
   try {
     const res = await fetch(`${API}/config`);
@@ -547,15 +556,46 @@ document.getElementById('cfg-theme').addEventListener('change', (e) => {
 
 // ═══ Chrome sync ═══
 // Show/hide profile selector when sync toggled
-document.getElementById('cfg-chromeBookmarks').addEventListener('change', (e) => {
+document.getElementById('cfg-chromeBookmarks').addEventListener('change', async (e) => {
   toggleField('field-chromeProfile', e.target.checked);
   // Start/stop sync via API
   if (e.target.checked) {
-    fetch(`${API}/import/chrome/sync/start`, { method: 'POST' }).then(() => updateSyncStatus());
+    await startChromeSync();
   } else {
-    fetch(`${API}/import/chrome/sync/stop`, { method: 'POST' }).then(() => updateSyncStatus());
+    try {
+      await fetch(`${API}/import/chrome/sync/stop`, { method: 'POST' });
+    } catch { /* API not ready */ }
+  }
+  await updateSyncStatus();
+});
+
+// Switching profile while sync is on restarts the watcher on the new profile
+document.getElementById('cfg-chromeProfile').addEventListener('change', async () => {
+  if (document.getElementById('cfg-chromeBookmarks').checked) {
+    await startChromeSync();
+    await updateSyncStatus();
   }
 });
+
+function selectedChromeProfile() {
+  return document.getElementById('cfg-chromeProfile').value || 'Default';
+}
+
+async function startChromeSync() {
+  try {
+    const res = await fetch(`${API}/import/chrome/sync/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: selectedChromeProfile() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      showToast(data.error || 'Could not start Chrome sync ✕');
+    }
+  } catch {
+    showToast('Could not start Chrome sync ✕');
+  }
+}
 
 // Load Chrome profiles into dropdown
 async function loadChromeProfiles() {
@@ -605,12 +645,16 @@ async function updateSyncStatus() {
 // Manual sync button
 document.getElementById('btn-syncNow').addEventListener('click', async () => {
   try {
-    const res = await fetch(`${API}/import/chrome/bookmarks`, { method: 'POST' });
-    if (res.ok) {
-      const data = await res.json();
+    const res = await fetch(`${API}/import/chrome/bookmarks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: selectedChromeProfile() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
       showToast(`${data.count || 0} bookmarks synced ✓`);
     } else {
-      showToast('Sync failed ✕');
+      showToast(data.error ? `Sync failed: ${data.error}` : 'Sync failed ✕');
     }
   } catch { showToast('Sync failed ✕'); }
 });
@@ -1496,6 +1540,7 @@ loadAutonomy();
 loadBehaviorStats();
 loadChromeProfiles();
 updateSyncStatus();
+loadAppVersion();
 loadExtInstalled();
 loadAddresses();
 loadAgentBindings();

@@ -2,6 +2,36 @@
 
 All notable changes to Tandem Browser will be documented in this file.
 
+## [v1.11.7] - 2026-12-09
+
+### Fixed
+
+- **Chrome bookmark sync imported 0 bookmarks** (`src/import/chrome-importer.ts`) —
+  Chrome now keeps Google-account bookmarks in a separate `AccountBookmarks`
+  file, and Tandem only read `Bookmarks`, which holds just empty root folders
+  for signed-in users.
+  - Both files are read, matching roots are merged, and duplicate URLs are
+    skipped. Ids are prefixed per file so they stay unique.
+  - Imported bookmarks go into one "Imported from Chrome" folder. Bookmarks
+    created in Tandem are kept; only the previous import folder is replaced
+    (the old import overwrote the whole `bookmarks.json`).
+  - Sync watches the profile directory, so it also picks up an
+    `AccountBookmarks` file that appears later. Chrome timestamps are converted
+    to epoch milliseconds.
+- **Settings showed "Unauthorized" when opened from some tabs**
+  (`shell/js/browser-tools.js`) — internal pages get their API token from the
+  ShellApiAuth request hook on the `persist:tandem` session. Settings and
+  History were loaded into the active tab even when that tab lived in another
+  partition (Cloudflare no-touch, named sessions), so every API call failed.
+  They now open in a new default-session tab in that case.
+- **Settings sync feedback** (`shell/js/pages/settings.js`,
+  `src/api/routes/data.ts`) — "Sync now" no longer shows ✓ when the import
+  failed, starting sync reports why it failed, and the selected Chrome profile
+  is sent with both calls. Changing the profile while sync is on restarts it on
+  the new profile.
+- **Settings version label** (`shell/settings.html`) — showed a hardcoded
+  `v0.67.0`; it now shows the running app version from `/agent/version`.
+
 ## [v1.11.6] - 2026-12-09
 
 ### Fixed
