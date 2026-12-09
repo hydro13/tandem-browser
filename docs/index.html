@@ -163,8 +163,8 @@ footer a:hover{color:var(--text2)}
       "operatingSystem": "macOS, Windows 11 x64, Linux (best effort)",
       "description": "Tandem Browser is the open-source, local-first browser for AI agents — where the AI lives inside your real browser session, bring any model via MCP.",
       "url": "https://tandembrowser.org",
-      "downloadUrl": "https://github.com/hydro13/tandem-browser/releases/tag/v1.11.0",
-      "softwareVersion": "1.11.0",
+      "downloadUrl": "https://github.com/hydro13/tandem-browser/releases/latest",
+      "softwareVersion": "1.11.7",
       "license": "https://opensource.org/licenses/MIT",
       "offers": {
         "@type": "Offer",
@@ -263,7 +263,7 @@ footer a:hover{color:var(--text2)}
           "name": "Is Tandem safe against prompt injection?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes an 811K+ entry blocklist, YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests."
+            "text": "Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests."
           }
         },
         {
@@ -574,7 +574,8 @@ footer a:hover{color:var(--text2)}
 <div class="sec-layer"><div class="num">Layer 7</div><div class="name">EvolutionEngine</div></div>
 <div class="sec-layer"><div class="num">Layer 8</div><div class="name">PromptInjection</div></div>
 </div>
-<p style="font-size:.78rem;color:var(--text3);margin-top:1rem">811K+ blocklist entries &middot; YARA-style threat rules &middot; AST fingerprinting &middot; Shannon entropy detection &middot; Confidence-weighted pipeline &middot; 51 automated tests</p>
+<p style="font-size:.78rem;color:var(--text3);margin-top:1rem">Hourly phishing &amp; malware blocklists &middot; YARA-style threat rules &middot; AST fingerprinting &middot; Shannon entropy detection &middot; Confidence-weighted pipeline &middot; 51 automated tests</p>
+<p style="font-size:.72rem;color:var(--text3);margin-top:.5rem">Blocklist feeds: CERT Polska, OpenPhish, Phishing Database and Steven Black load without setup. abuse.ch URLhaus and ThreatFox need a free personal Auth-Key from <a href="https://auth.abuse.ch/">auth.abuse.ch</a>, set in <code>TANDEM_ABUSECH_AUTH_KEY</code> or <code>~/.tandem/security/abusech-auth-key</code>.</p>
 </section>
 
 <div class="divider"><hr></div>
@@ -587,7 +588,7 @@ footer a:hover{color:var(--text2)}
 <div class="step-num">1</div>
 <div class="step-content">
 <h3>Download and install</h3>
-<p><a href="https://github.com/hydro13/tandem-browser/releases/tag/v1.11.0" style="font-weight:600">Download Tandem Browser for Windows v1.11.0 &rarr;</a></p>
+<p><a href="https://github.com/hydro13/tandem-browser/releases/latest" style="font-weight:600">Download the latest Tandem Browser release for Windows &rarr;</a></p>
 <p style="margin-top:.4rem">Windows 11 x64 installer and portable builds are official Tandem Browser downloads. They are unsigned for now, so Windows may show an unknown publisher or SmartScreen warning.</p>
 <p style="margin-top:.6rem"><a href="https://github.com/hydro13/tandem-browser/releases/tag/v1.0.0" style="font-weight:600">Download signed macOS Apple Silicon build v1.0.0 &rarr;</a></p>
 <p style="font-size:.72rem;color:var(--text3);margin-top:.5rem">Linux remains best-effort and can be run from source.</p>
@@ -659,7 +660,7 @@ footer a:hover{color:var(--text2)}
 <section id="compare">
 <div class="section-label">Comparisons</div>
 <h2 class="section-title">Tandem Browser vs the alternatives</h2>
-<p style="font-size:.85rem;color:var(--text2);max-width:680px">Honest, balanced side-by-side comparisons with the other browsers and tools in this space. Tandem Browser is in development preview (v1.11.0) — these pages are upfront about that and where the alternatives have real advantages.</p>
+<p style="font-size:.85rem;color:var(--text2);max-width:680px">Honest, balanced side-by-side comparisons with the other browsers and tools in this space. Tandem Browser is in development preview — these pages are upfront about that and where the alternatives have real advantages.</p>
 <div class="audience-grid" style="margin-top:1.5rem">
 <a class="audience-card" href="/vs/comet" style="text-decoration:none"><h3>vs Comet</h3><p>Open-source, local-first vs Perplexity's polished managed product.</p></a>
 <a class="audience-card" href="/vs/dia" style="text-decoration:none"><h3>vs Dia</h3><p>Model-agnostic developer-facing vs design-led consumer browser.</p></a>
@@ -707,7 +708,7 @@ footer a:hover{color:var(--text2)}
 
 <details class="faq-item">
 <summary>Is Tandem safe against prompt injection?</summary>
-<p>Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes an 811K+ entry blocklist, YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests.</p>
+<p>Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests.</p>
 </details>
 
 <details class="faq-item">

@@ -47,8 +47,12 @@ describe('AgentTrustStore', () => {
     store = new AgentTrustStore(storePath);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.useRealTimers();
+    // grant/revoke schedule a fire-and-forget persist. Let it finish before the
+    // directory is removed, otherwise it fails and logs after the test ended,
+    // which Vitest on Windows reports as an unhandled teardown error.
+    await store.persist();
     try { fs.rmSync(path.dirname(storePath), { recursive: true, force: true }); } catch { /* ignore */ }
   });
 

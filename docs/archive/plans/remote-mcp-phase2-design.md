@@ -1,6 +1,6 @@
 # Phase 2: Remote MCP Support — Design Note
 
-**Status:** Draft
+**Status:** Implemented (archived 2026-12-09) — `POST /mcp` via Streamable HTTP in `src/mcp/http-transport.ts`
 **Date:** 2026-04-16
 **Author:** Robin Waslander + Claude
 **Depends on:** Phase 1 (remote agent pairing, Tailscale HTTP onboarding) — merged

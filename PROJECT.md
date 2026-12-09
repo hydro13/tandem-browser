@@ -63,7 +63,7 @@ Within the product UI, the right-side assistant surface is called the Wingman pa
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  Tandem Browser (Electron 40)                                   │
+│  Tandem Browser (Electron 42)                                   │
 │                                                                 │
 │  ┌──────────────────────────┐  ┌───────────────────────────┐    │
 │  │  Sidebar (shell)         │  │  Wingman Panel (shell)    │    │

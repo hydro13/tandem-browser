@@ -64,6 +64,8 @@ const VERSION_LOCKFILE_PACKAGE = /("":\s*{\s*\n\s*"name":\s*"tandem-browser",\s*
 const VERSION_PROJECT = /(\*\*Current version:\*\*\s*`)([^`]+)(`)/g;
 const VERSION_README = /(- Current version:\s*`)([^`]+)(`)/g;
 const VERSION_HERO = /(developer preview &middot; v)([^<]+)(<\/div>)/g;
+const VERSION_JSONLD = /("softwareVersion"\s*:\s*")([^"]+)(")/g;
+const VERSION_LLMS = /(- Current version:\s*)(\d+\.\d+\.\d+)( )/g;
 
 // ── Files to check ──────────────────────────────────────────────────
 // [path, { version?, toolPatterns?: RegExp[] }]
@@ -75,7 +77,8 @@ const targets = [
   ['PROJECT.md',            { version: true, toolPatterns: [TOOL_PROSE], versionPatterns: [VERSION_PROJECT] }],
   ['AGENTS.md',             { toolPatterns: [TOOL_PROSE] }],
   ['skill/SKILL.md',        { toolPatterns: [TOOL_PROSE] }],
-  ['docs/index.html',       { version: true, toolPatterns: [TOOL_PROSE, TOOL_HTML_STAT], versionPatterns: [VERSION_HERO] }],
+  ['docs/index.html',       { version: true, toolPatterns: [TOOL_PROSE, TOOL_HTML_STAT], versionPatterns: [VERSION_HERO, VERSION_JSONLD] }],
+  ['docs/llms.txt',         { versionPatterns: [VERSION_LLMS] }],
   ['docs/api.html',         { toolPatterns: [TOOL_HTML_STAT] }],
   ['docs/public-launch.md', { toolPatterns: [TOOL_PROSE] }],
   ['TODO.md',               { toolPatterns: [TOOL_TODO_SUMMARY] }],

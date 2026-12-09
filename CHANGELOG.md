@@ -78,7 +78,21 @@ All notable changes to Tandem Browser will be documented in this file.
   redirected there), and Phishing Database from its new `Phishing-Database`
   organization.
 
+### Dependencies
+
+- Electron 41.10.3 → 42.11.16. `scripts/start.js` resolves the binary through
+  `require('electron')`, and CI downloads the Electron binary before verify.
+- Express 4.22 → 5.3.0, with a default-body middleware and `dotfiles: 'allow'`
+  for served chat images; `zod` is now a declared dependency.
+- `@modelcontextprotocol/sdk` → 1.32.2, plus a batch of low-risk updates and
+  non-breaking `npm audit` fixes. Production `npm audit` reports 0
+  vulnerabilities.
+
 ## [v1.11.4] - 2026-08-16
+
+This release also ships the June 2026 security-audit fixes and agent bootstrap
+work that were previously listed under "Unreleased" (there were no v1.11.1 to
+v1.11.3 releases).
 
 ### Changed
 
@@ -104,8 +118,6 @@ All notable changes to Tandem Browser will be documented in this file.
 
 - Resolved the open Dependabot backlog (24 → 0 npm-audit findings), including
   Electron 40 → 41.10.3 with better-sqlite3 12 → 13.
-
-## Unreleased
 
 ### Security
 
@@ -159,7 +171,7 @@ All notable changes to Tandem Browser will be documented in this file.
   rules, toolbox guidance, and tool-selection hints so newly connected agents
   understand how to use Tandem as a full browser layer.
 
-### Changed
+### Changed (agent bootstrap and Wingman chat)
 
 - **Wingman chat channel selector** (`shell/js/wingman/chat.js`,
   `shell/chat/tandem-local-backend.js`) - now shows only chat channels for

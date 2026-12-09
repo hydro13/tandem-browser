@@ -6,7 +6,7 @@
 
 ## System Overview
 
-Tandem is an Electron 40 application with three distinct layers:
+Tandem is an Electron 42 application with three distinct layers:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -157,7 +157,7 @@ Eight layers, each independent, running before content reaches the page:
 
 ```
 Request from web
-  → Layer 1: NetworkShield      (blocklist: 811K+ entries)
+  → Layer 1: NetworkShield      (curated phishing/malware blocklists)
   → Layer 2: OutboundGuard      (credential exfiltration scanning)
   → Layer 3: ContentAnalyzer    (typosquatting, risk scoring 0-100)
   → Layer 4: ScriptGuard        (CDP script fingerprinting, keylogger/miner detection)
@@ -173,6 +173,7 @@ Security code lives in `src/security/`. Key files:
 | File | Layer |
 |------|-------|
 | `network-shield.ts` | Layer 1 — domain/IP blocklists |
+| `blocklists/updater.ts` | Layer 1 feeds — download, parse, purge disabled sources (abuse.ch needs a user-supplied key) |
 | `outbound-guard.ts` | Layer 2 — POST body scanning |
 | `content-analyzer.ts` | Layer 3 — page risk analysis |
 | `script-guard.ts` | Layer 4 — script fingerprinting |
