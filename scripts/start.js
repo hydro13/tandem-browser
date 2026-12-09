@@ -274,25 +274,27 @@ function clearServiceWorkerScriptCache() {
   } catch {}
 }
 
-function electronExecutablePath() {
-  if (process.platform === 'darwin') {
-    return path.join(root, 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
+/**
+ * Resolves the Electron binary through the electron package itself.
+ * Since Electron 42 the binary is no longer downloaded in postinstall; the
+ * package downloads it on first resolution, so this must run before anything
+ * touches node_modules/electron/dist (e.g. the macOS quarantine clear).
+ */
+function ensureElectronExecutable() {
+  const executable = require('electron');
+  if (typeof executable !== 'string' || !fs.existsSync(executable)) {
+    throw new Error('Electron binary is missing; run "npx install-electron" and try again');
   }
-
-  if (process.platform === 'win32') {
-    return path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe');
-  }
-
-  return path.join(root, 'node_modules', 'electron', 'dist', 'electron');
+  return executable;
 }
 
-function startElectron() {
+function startElectron(electronExecutable) {
   const cleanEnv = { ...process.env };
   delete cleanEnv.ELECTRON_RUN_AS_NODE;
   delete cleanEnv.ATOM_SHELL_INTERNAL_RUN_AS_NODE;
 
   console.log('[start] Starting Tandem Browser...');
-  const child = spawn(electronExecutablePath(), ['.'], {
+  const child = spawn(electronExecutable, ['.'], {
     stdio: 'inherit',
     cwd: root,
     env: cleanEnv,
@@ -314,10 +316,11 @@ function startElectron() {
 
 async function main() {
   await runCompile();
+  const electronExecutable = ensureElectronExecutable();
   await clearMacOSQuarantine();
   await cleanupApiPort();
   clearServiceWorkerScriptCache();
-  startElectron();
+  startElectron(electronExecutable);
 }
 
 main().catch((error) => {
