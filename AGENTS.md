@@ -222,7 +222,12 @@ tandem-browser/
 
 - Electron security: keep `nodeIntegration: false` and `contextIsolation: true`
 - Webview partition: always use `persist:tandem`
-- API binding: bind only to `127.0.0.1`, never `0.0.0.0`
+- API binding: the API listens on `0.0.0.0` by default (`general.apiListenHost`)
+  so remote AI clients can connect over Tailscale; this must keep working.
+  Every non-public route requires a token (local `api-token` or a paired-agent
+  binding token). Do not add routes to `PUBLIC_ROUTE_PATHS` or
+  `PUBLIC_ROUTE_PREFIXES` in `src/api/server.ts` without a clear need, and never
+  document the API as safe to expose to the public internet
 - Stealth patches: do not remove or disable them
 
 ## Anti-Detection Architecture — Critical

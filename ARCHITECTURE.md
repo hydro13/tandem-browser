@@ -22,7 +22,7 @@ Tandem is an Electron 42 application with three distinct layers:
 │  Layer 1: Main Process (Node.js)                            │
 │  All managers, security, API server, MCP server.            │
 │  Lives in src/. This is where all the logic runs.           │
-│  Exposes HTTP API on 127.0.0.1:8765 and MCP via stdio.     │
+│  Exposes HTTP API on port 8765 (all interfaces) + MCP.     │
 └─────────────────────────────────────────────────────────────┘
          │
          │ MCP (stdio) or HTTP (localhost:8765)
@@ -120,8 +120,11 @@ Persistent data is stored via `tandemDir()`: `~/.tandem/` on macOS/Linux and
 
 ### HTTP API (src/api/)
 
-Express server bound to `127.0.0.1:8765`. Bearer token auth from
-`tandemDir('api-token')`. 19 route files in `src/api/routes/`, all following:
+Express server on the configured port (default 8765), listening on
+`general.apiListenHost` (default `0.0.0.0`, so remote agents can connect over
+Tailscale). Bearer token auth from `tandemDir('api-token')` or a paired-agent
+binding token; only the routes in `PUBLIC_ROUTE_PATHS` / `PUBLIC_ROUTE_PREFIXES`
+in `server.ts` are open. Route files live in `src/api/routes/`, all following:
 
 ```typescript
 export function registerXRoutes(router: Router, ctx: RouteContext): void {
@@ -365,6 +368,6 @@ README badge.
    the human's own accounts from being wrongly flagged as a bot. See AGENTS.md
    "Anti-Detection Architecture" for the intent and boundaries.
 3. **Node security** — `nodeIntegration: false`, `contextIsolation: true`
-4. **API binding** — `127.0.0.1` only, never `0.0.0.0`
+4. **API binding** — all interfaces (`0.0.0.0`) for Tailscale remote agents; token required on every non-public route
 5. **No DOM injection** — all interaction via `sendInputEvent` or main process
 6. **Single partition** — webview uses `persist:tandem` always

@@ -258,8 +258,9 @@ curl -sS "$API/tabs/list" \
 ### On another machine (Tailscale)
 
 Remote agents connect over a private Tailscale network. Both machines must be
-on the same tailnet. The API listens on all network interfaces and requires a
-token for every call; do not expose its port to the public internet.
+on the same tailnet. The API listens on all network interfaces so remote agents
+can connect, and requires a token for all but a few discovery routes; do not
+expose its port to the public internet.
 
 1. Open **Settings -> Connected Agents**
 2. Choose **On another machine**
