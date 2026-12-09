@@ -28,7 +28,8 @@ vi.mock('../../utils/paths', () => ({
   tandemDir: () => '/tmp/tandem-test',
 }));
 
-import { registerPreviewRoutes } from '../../routes/previews';
+import { isPreviewLinkAuthorized, registerPreviewRoutes } from '../../routes/previews';
+import { configurePreviewLinkSecret, signPreviewIndexToken, signPreviewToken } from '../../preview-links';
 import { createMockContext, createTestApp } from '../helpers';
 import type { RouteContext } from '../../context';
 
@@ -48,6 +49,7 @@ describe('Preview Routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     ctx = createMockContext();
+    configurePreviewLinkSecret('f'.repeat(64));
     app = createTestApp(registerPreviewRoutes, ctx);
 
     // Default: no files on disk
@@ -265,6 +267,111 @@ describe('Preview Routes', () => {
 
       expect(res.status).toBe(404);
       expect(res.text).not.toContain('127.0.0.1');
+    });
+  });
+
+  // ─── Signed preview links ───────────────────────
+
+  describe('Signed preview links', () => {
+    const validToken = () => signPreviewToken(samplePreview.id, samplePreview.createdAt);
+
+    it('POST /preview returns a URL with a signed pt token and opens that URL', async () => {
+      vi.mocked(fs.existsSync)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(false);
+
+      const res = await request(app)
+        .post('/preview')
+        .set('Host', '127.0.0.1:8765')
+        .send({ html: '<h1>Test</h1>', title: 'Signed' });
+
+      expect(res.status).toBe(200);
+      const url = new URL(res.body.url);
+      expect(url.pathname).toBe('/preview/signed');
+      const written = JSON.parse(vi.mocked(fs.writeFileSync).mock.calls[0][1] as string);
+      expect(url.searchParams.get('pt')).toBe(signPreviewToken('signed', written.createdAt));
+      expect(ctx.tabManager.openTab).toHaveBeenCalledWith(res.body.url, undefined, 'wingman', 'persist:tandem', true);
+    });
+
+    it('PUT /preview/:id keeps the same signed token across versions', async () => {
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(samplePreview));
+
+      const res = await request(app).put('/preview/my-preview').send({ html: '<h1>v2</h1>' });
+
+      expect(res.status).toBe(200);
+      expect(new URL(res.body.url).searchParams.get('pt')).toBe(validToken());
+    });
+
+    it('GET /previews includes signed URLs and a signed index URL', async () => {
+      vi.mocked(fs.readdirSync).mockReturnValue(['my-preview.json'] as any);
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(samplePreview));
+
+      const res = await request(app).get('/previews').set('Host', '127.0.0.1:8765');
+
+      expect(res.status).toBe(200);
+      expect(new URL(res.body.previews[0].url).searchParams.get('pt')).toBe(validToken());
+      expect(new URL(res.body.indexUrl).searchParams.get('pt')).toBe(signPreviewIndexToken());
+    });
+
+    it('serves the page with a signed live-reload meta path and no-referrer policy', async () => {
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(samplePreview));
+
+      const res = await request(app).get('/preview/my-preview');
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(`/preview/my-preview/meta?pt=${encodeURIComponent(validToken())}`);
+      expect(res.headers['referrer-policy']).toBe('no-referrer');
+      expect(res.headers['cache-control']).toBe('no-store');
+    });
+
+    it('the index page links to previews with their signed tokens and escapes titles', async () => {
+      vi.mocked(fs.readdirSync).mockReturnValue(['my-preview.json'] as any);
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify({
+        ...samplePreview,
+        title: '<img src=x onerror=alert(1)>',
+        inspiration: 'javascript:alert(1)',
+      }));
+
+      const res = await request(app).get('/previews/index');
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(`href="/preview/my-preview?pt=${encodeURIComponent(validToken())}"`);
+      expect(res.text).not.toContain('<img src=x');
+      expect(res.text).not.toContain('javascript:alert');
+      expect(res.headers['referrer-policy']).toBe('no-referrer');
+    });
+
+    it('isPreviewLinkAuthorized accepts only the token for that preview', () => {
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(samplePreview));
+
+      expect(isPreviewLinkAuthorized({ kind: 'preview', id: 'my-preview' }, validToken())).toBe(true);
+      expect(isPreviewLinkAuthorized({ kind: 'preview', id: 'my-preview' }, signPreviewToken('other', samplePreview.createdAt))).toBe(false);
+      expect(isPreviewLinkAuthorized({ kind: 'preview', id: 'my-preview' }, 'not-a-token')).toBe(false);
+      expect(isPreviewLinkAuthorized({ kind: 'preview', id: '../api-token' }, validToken())).toBe(false);
+      expect(isPreviewLinkAuthorized({ kind: 'index' }, signPreviewIndexToken())).toBe(true);
+      expect(isPreviewLinkAuthorized({ kind: 'index' }, validToken())).toBe(false);
+    });
+
+    it('a link stops working when the preview is deleted and recreated under the same id', () => {
+      const oldToken = validToken();
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify({
+        ...samplePreview,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      }));
+
+      expect(isPreviewLinkAuthorized({ kind: 'preview', id: 'my-preview' }, oldToken)).toBe(false);
+    });
+
+    it('a missing preview is never authorized', () => {
+      vi.mocked(fs.existsSync).mockReturnValue(false);
+
+      expect(isPreviewLinkAuthorized({ kind: 'preview', id: 'my-preview' }, validToken())).toBe(false);
+    });
+
+    it('tokens change when the API token changes', () => {
+      const before = validToken();
+      configurePreviewLinkSecret('e'.repeat(64));
+      expect(validToken()).not.toBe(before);
     });
   });
 });

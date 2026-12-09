@@ -30,7 +30,8 @@ import { registerSidebarRoutes } from './routes/sidebar';
 import { registerWorkspaceRoutes } from './routes/workspaces';
 import { registerSyncRoutes } from './routes/sync';
 import { registerPinboardRoutes } from './routes/pinboards';
-import { registerPreviewRoutes } from './routes/previews';
+import { isPreviewLinkAuthorized, registerPreviewRoutes } from './routes/previews';
+import { configurePreviewLinkSecret, extractPreviewToken, matchPreviewLinkRoute } from './preview-links';
 import { registerAwarenessRoutes } from './routes/awareness';
 import { registerClipboardRoutes } from './routes/clipboard';
 import { registerBootstrapRoutes } from './routes/bootstrap';
@@ -59,9 +60,6 @@ const PUBLIC_ROUTE_PATHS = new Set<string>([
   '/pairing/exchange',
   '/pairing/whoami',
 ]);
-// Preview routes are public — they serve HTML pages that must be openable in a browser tab
-// without requiring a Bearer token in the request headers.
-const PUBLIC_ROUTE_PREFIXES = ['/preview/', '/previews'];
 const TRUSTED_EXTENSION_HTTP_PATHS = new Set<string>([
   ...TRUSTED_EXTENSION_ROUTE_PATHS,
   ...TRUSTED_EXTENSION_PROXY_PATHS,
@@ -182,6 +180,7 @@ export class TandemAPI {
     // API auth token — required for normal HTTP routes. Only a small set of
     // extension helper routes are allowlisted for installed extension origins.
     this.authToken = getOrCreateAuthToken();
+    configurePreviewLinkSecret(this.authToken);
     this.app.use((req: Request, res: Response, next: NextFunction) => {
       // Allow OPTIONS preflight
       if (req.method === 'OPTIONS') return next();
@@ -351,9 +350,13 @@ export class TandemAPI {
       return { allowed: true, caller, reason: 'authorized', status: 200, extensionAccess: null };
     }
 
-    // Preview pages are public — openable in a browser tab without Bearer token
-    if (PUBLIC_ROUTE_PREFIXES.some(prefix => req.path.startsWith(prefix))) {
-      return { allowed: true, caller, reason: 'public-preview', status: 200, extensionAccess: null };
+    // Preview pages open in browser tabs, which cannot send a Bearer header.
+    // The read-only preview routes accept a signed per-preview link token
+    // (?pt=) instead; everything else under /preview needs a Bearer token.
+    const previewTarget = matchPreviewLinkRoute(req.method, req.path);
+    const previewToken = previewTarget ? extractPreviewToken(req.query) : null;
+    if (previewTarget && previewToken && isPreviewLinkAuthorized(previewTarget, previewToken)) {
+      return { allowed: true, caller, reason: 'preview-link', status: 200, extensionAccess: null };
     }
 
     if (caller.kind === 'extension-origin' && caller.extensionId) {
