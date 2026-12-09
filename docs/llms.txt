@@ -17,7 +17,7 @@ Tandem Browser was started by Robin Waslander (the maintainer of OpenClaw, https
 - Current version: 1.11.7 (developer preview)
 - Architecture: local-first, no cloud backend, optional remote agent connection over Tailscale/private overlay networks
 - Agent API: configurable port, default 8765; local clients use 127.0.0.1 plus the configured port, remote agents use the Tailscale/private-network address plus the configured port
-- Agent surface: 250+ MCP tools, 300+ HTTP endpoints
+- Agent surface: 257 MCP tools, 350+ HTTP endpoints
 - Security: 8-layer pipeline (NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, PromptInjection)
 - Blocklist feeds: CERT Polska, OpenPhish, Phishing Database, Steven Black; abuse.ch URLhaus and ThreatFox with a user-supplied free abuse.ch Auth-Key
 - Downloads: https://github.com/hydro13/tandem-browser/releases/latest (Windows 11 x64 builds are unsigned)

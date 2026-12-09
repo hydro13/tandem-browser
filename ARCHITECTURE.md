@@ -141,7 +141,7 @@ accesses managers through `ctx.` — never by importing managers directly.
 
 ### MCP Server (src/mcp/)
 
-236 tools across 32 files in `src/mcp/tools/`. Each file mirrors an API
+257 tools across 34 files in `src/mcp/tools/`. Each file mirrors an API
 route domain. The MCP server calls the same manager methods as the HTTP API.
 
 ### Tab Targeting
