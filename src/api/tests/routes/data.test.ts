@@ -606,6 +606,17 @@ describe('Data Routes', () => {
       expect(ctx.chromeImporter.importBookmarks).toHaveBeenCalled();
       expect(ctx.bookmarkManager.reload).toHaveBeenCalled();
     });
+
+    it('switches profile before importing when provided', async () => {
+      vi.mocked(ctx.chromeImporter.importBookmarks).mockReturnValue({ ok: true, count: 3 });
+
+      const res = await request(app)
+        .post('/import/chrome/bookmarks')
+        .send({ profile: 'Profile 2' });
+
+      expect(res.status).toBe(200);
+      expect(ctx.chromeImporter.setProfile).toHaveBeenCalledWith('Profile 2');
+    });
   });
 
   describe('POST /import/chrome/history', () => {
@@ -671,6 +682,21 @@ describe('Data Routes', () => {
       expect(res.status).toBe(200);
       expect(ctx.chromeImporter.setProfile).toHaveBeenCalledWith('Profile 1');
       expect(ctx.chromeImporter.startSync).toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /import/chrome/sync/start (failure)', () => {
+    it('returns an error message when no bookmarks are found', async () => {
+      vi.mocked(ctx.chromeImporter.startSync).mockReturnValue(false);
+      vi.mocked(ctx.chromeImporter.isSyncing).mockReturnValue(false);
+
+      const res = await request(app)
+        .post('/import/chrome/sync/start')
+        .send({});
+
+      expect(res.status).toBe(200);
+      expect(res.body.ok).toBe(false);
+      expect(res.body.error).toMatch(/No Chrome bookmarks/);
     });
   });
 

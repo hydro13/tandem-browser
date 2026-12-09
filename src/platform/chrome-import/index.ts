@@ -21,6 +21,7 @@ function createNodeChromeImportAdapter(resolveBasePath: () => string, cookieSupp
       return {
         profilePath,
         bookmarksPath: resolvePathWithinRoot(profilePath, 'Bookmarks'),
+        accountBookmarksPath: resolvePathWithinRoot(profilePath, 'AccountBookmarks'),
         historyPath: resolvePathWithinRoot(profilePath, 'History'),
         cookiesPath: resolvePathWithinRoot(profilePath, 'Cookies'),
         preferencesPath: resolvePathWithinRoot(profilePath, 'Preferences'),
