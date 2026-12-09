@@ -164,7 +164,7 @@ footer a:hover{color:var(--text2)}
       "description": "Tandem Browser is the open-source, local-first browser for AI agents — where the AI lives inside your real browser session, bring any model via MCP.",
       "url": "https://tandembrowser.org",
       "downloadUrl": "https://github.com/hydro13/tandem-browser/releases/latest",
-      "softwareVersion": "1.11.6",
+      "softwareVersion": "1.11.7",
       "license": "https://opensource.org/licenses/MIT",
       "offers": {
         "@type": "Offer",
@@ -263,7 +263,7 @@ footer a:hover{color:var(--text2)}
           "name": "Is Tandem safe against prompt injection?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes an 811K+ entry blocklist, YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests."
+            "text": "Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests."
           }
         },
         {
@@ -574,7 +574,8 @@ footer a:hover{color:var(--text2)}
 <div class="sec-layer"><div class="num">Layer 7</div><div class="name">EvolutionEngine</div></div>
 <div class="sec-layer"><div class="num">Layer 8</div><div class="name">PromptInjection</div></div>
 </div>
-<p style="font-size:.78rem;color:var(--text3);margin-top:1rem">811K+ blocklist entries &middot; YARA-style threat rules &middot; AST fingerprinting &middot; Shannon entropy detection &middot; Confidence-weighted pipeline &middot; 51 automated tests</p>
+<p style="font-size:.78rem;color:var(--text3);margin-top:1rem">Hourly phishing &amp; malware blocklists &middot; YARA-style threat rules &middot; AST fingerprinting &middot; Shannon entropy detection &middot; Confidence-weighted pipeline &middot; 51 automated tests</p>
+<p style="font-size:.72rem;color:var(--text3);margin-top:.5rem">Blocklist feeds: CERT Polska, OpenPhish, Phishing Database and Steven Black load without setup. abuse.ch URLhaus and ThreatFox need a free personal Auth-Key from <a href="https://auth.abuse.ch/">auth.abuse.ch</a>, set in <code>TANDEM_ABUSECH_AUTH_KEY</code> or <code>~/.tandem/security/abusech-auth-key</code>.</p>
 </section>
 
 <div class="divider"><hr></div>
@@ -707,7 +708,7 @@ footer a:hover{color:var(--text2)}
 
 <details class="faq-item">
 <summary>Is Tandem safe against prompt injection?</summary>
-<p>Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes an 811K+ entry blocklist, YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests.</p>
+<p>Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests.</p>
 </details>
 
 <details class="faq-item">
