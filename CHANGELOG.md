@@ -2,6 +2,36 @@
 
 All notable changes to Tandem Browser will be documented in this file.
 
+## [v1.11.5] - 2026-12-09
+
+### Fixed
+
+- **Security blocklists after the abuse.ch key change** (`src/security/blocklists/updater.ts`, #282) —
+  abuse.ch retired its keyless downloads on 2026-10-21, so URLhaus and both
+  ThreatFox sources answered HTTP 410 and loaded nothing.
+  - URLhaus and ThreatFox now use the abuse.ch v2 exports
+    (`/v2/files/exports/<key>/recent.csv`). The key is read from
+    `TANDEM_ABUSECH_AUTH_KEY` or `~/.tandem/security/abusech-auth-key`; without
+    one, these sources are disabled instead of failing every hour.
+  - URLhaus moved from the plain-text list to the CSV export, filtered to
+    `url_status = online`.
+  - Disabled sources have their DB rows and cache files purged at startup and on
+    each update, and the retired `urlhaus.txt` cache is removed, so stale entries
+    no longer keep blocking.
+  - `GET /security/status` and `GET /security/blocklist/stats` report `enabled`
+    and `disabledReason` per source.
+
+### Added
+
+- **CERT Polska warning list** as a keyless `core_security` phishing source
+  (hourly). CERT Polska permits any use, including commercial.
+
+### Changed
+
+- OpenPhish now downloads from its GitHub feed URL directly (the old URL
+  redirected there), and Phishing Database from its new `Phishing-Database`
+  organization.
+
 ## [v1.11.4] - 2026-08-16
 
 ### Changed

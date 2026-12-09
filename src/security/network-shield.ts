@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import type { SecurityDB } from './security-db';
 import { tandemDir } from '../utils/paths';
-import { BLOCKLIST_SOURCES, parseBlocklistFile } from './blocklists/updater';
+import { BLOCKLIST_SOURCES, isBlocklistSourceEnabled, parseBlocklistFile } from './blocklists/updater';
 import { createLogger } from '../utils/logger';
 
 const log = createLogger('NetworkShield');
@@ -228,7 +228,7 @@ export class NetworkShield {
 
     for (const source of BLOCKLIST_SOURCES) {
       const filePath = path.join(this.blocklistDir, source.cacheFileName);
-      if (!fs.existsSync(filePath)) {
+      if (!isBlocklistSourceEnabled(source) || !fs.existsSync(filePath)) {
         continue;
       }
 

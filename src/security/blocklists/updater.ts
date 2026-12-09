@@ -5,6 +5,7 @@ import { tandemDir } from '../../utils/paths';
 import type { SecurityDB } from '../security-db';
 import type { NetworkShield } from '../network-shield';
 import type {
+  BlocklistAuthKeyKind,
   BlocklistSourceFreshness,
   BlocklistSourceDefinition,
   BlocklistSourceUpdateResult,
@@ -35,17 +36,26 @@ const DEFAULT_CSV_DELIMITER = ',';
 export const BLOCKLIST_SOURCES: BlocklistSourceDefinition[] = [
   {
     name: 'urlhaus',
-    url: 'https://urlhaus.abuse.ch/downloads/text_online/',
-    parser: { type: 'url_list' },
+    url: 'https://urlhaus-api.abuse.ch/v2/files/exports/{authKey}/recent.csv',
+    parser: {
+      type: 'csv',
+      column: 'url',
+      hasHeader: true,
+      valueType: 'url',
+      filters: [
+        { column: 'url_status', equals: 'online' },
+      ],
+    },
     category: 'malware',
-    cacheFileName: 'urlhaus.txt',
+    cacheFileName: 'urlhaus-recent.csv',
     refreshTier: 'hourly',
     signal: 'high',
     scope: 'core_security',
+    authKey: 'abusech',
   },
   {
     name: 'phishing',
-    url: 'https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-domains-ACTIVE.txt',
+    url: 'https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt',
     parser: { type: 'domain_list' },
     category: 'phishing',
     cacheFileName: 'phishing.txt',
@@ -55,7 +65,7 @@ export const BLOCKLIST_SOURCES: BlocklistSourceDefinition[] = [
   },
   {
     name: 'openphish',
-    url: 'https://openphish.com/feed.txt',
+    url: 'https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt',
     parser: { type: 'url_list' },
     category: 'phishing',
     cacheFileName: 'openphish.txt',
@@ -64,8 +74,18 @@ export const BLOCKLIST_SOURCES: BlocklistSourceDefinition[] = [
     scope: 'core_security',
   },
   {
+    name: 'certpl',
+    url: 'https://hole.cert.pl/domains/v2/domains.txt',
+    parser: { type: 'domain_list' },
+    category: 'phishing',
+    cacheFileName: 'certpl-domains.txt',
+    refreshTier: 'hourly',
+    signal: 'high',
+    scope: 'core_security',
+  },
+  {
     name: 'threatfox-domains',
-    url: 'https://threatfox.abuse.ch/export/csv/recent/',
+    url: 'https://threatfox-api.abuse.ch/v2/files/exports/{authKey}/recent.csv',
     parser: {
       type: 'csv',
       column: 'ioc_value',
@@ -81,10 +101,11 @@ export const BLOCKLIST_SOURCES: BlocklistSourceDefinition[] = [
     refreshTier: 'hourly',
     signal: 'high',
     scope: 'core_security',
+    authKey: 'abusech',
   },
   {
     name: 'threatfox-urls',
-    url: 'https://threatfox.abuse.ch/export/csv/recent/',
+    url: 'https://threatfox-api.abuse.ch/v2/files/exports/{authKey}/recent.csv',
     parser: {
       type: 'csv',
       column: 'ioc_value',
@@ -100,6 +121,7 @@ export const BLOCKLIST_SOURCES: BlocklistSourceDefinition[] = [
     refreshTier: 'hourly',
     signal: 'high',
     scope: 'core_security',
+    authKey: 'abusech',
   },
   {
     name: 'stevenblack',
@@ -112,6 +134,78 @@ export const BLOCKLIST_SOURCES: BlocklistSourceDefinition[] = [
     scope: 'legacy_carryover',
   },
 ];
+
+/**
+ * Cache files written by earlier versions of the manifest. They are removed so
+ * NetworkShield hydration never loads data from a retired feed again.
+ */
+const RETIRED_CACHE_FILE_NAMES = ['urlhaus.txt'];
+
+const AUTH_KEY_PLACEHOLDER = '{authKey}';
+
+/**
+ * Where each credential kind is read from: an environment variable first, then
+ * a single-line file under ~/.tandem/security/. abuse.ch keys are free but tied
+ * to one account (https://auth.abuse.ch), so Tandem never ships one.
+ */
+const AUTH_KEY_LOCATIONS: Record<BlocklistAuthKeyKind, { envVar: string; fileName: string }> = {
+  abusech: { envVar: 'TANDEM_ABUSECH_AUTH_KEY', fileName: 'abusech-auth-key' },
+};
+
+/**
+ * Fixed user-facing messages, kept apart from the credential lookup so nothing
+ * derived from a credential ever reaches logs or API responses.
+ */
+const MISSING_CREDENTIAL_MESSAGES: Record<BlocklistAuthKeyKind, string> = {
+  abusech: 'No abuse.ch Auth-Key configured (set TANDEM_ABUSECH_AUTH_KEY or ~/.tandem/security/abusech-auth-key)',
+};
+
+/**
+ * Resolve the configured credential for a source kind, or null when none is set.
+ * Read on every call so a newly added key takes effect without a restart.
+ */
+export function resolveBlocklistAuthKey(kind: BlocklistAuthKeyKind): string | null {
+  const location = AUTH_KEY_LOCATIONS[kind];
+  const fromEnv = process.env[location.envVar]?.trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+
+  try {
+    const fromFile = fs.readFileSync(tandemDir('security', location.fileName), 'utf-8').trim();
+    return fromFile || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Why a source cannot run right now, or null when it is enabled.
+ */
+export function getBlocklistSourceDisabledReason(source: BlocklistSourceDefinition): string | null {
+  if (!source.authKey || resolveBlocklistAuthKey(source.authKey)) {
+    return null;
+  }
+  return MISSING_CREDENTIAL_MESSAGES[source.authKey];
+}
+
+export function isBlocklistSourceEnabled(source: BlocklistSourceDefinition): boolean {
+  return getBlocklistSourceDisabledReason(source) === null;
+}
+
+/**
+ * Build the download URL for a source, filling in its credential.
+ */
+function resolveSourceUrl(source: BlocklistSourceDefinition): string {
+  if (!source.authKey) {
+    return source.url;
+  }
+  const key = resolveBlocklistAuthKey(source.authKey);
+  if (!key) {
+    throw new Error(MISSING_CREDENTIAL_MESSAGES[source.authKey]);
+  }
+  return source.url.replace(AUTH_KEY_PLACEHOLDER, encodeURIComponent(key));
+}
 
 /**
  * Parse a downloaded or cached source using the parser configuration declared
@@ -171,13 +265,15 @@ export class BlocklistUpdater {
    * Update all blocklist sources: download, parse, sync to DB, reload shield.
    */
   async update(): Promise<UpdateResult> {
-    return this.updateSources(BLOCKLIST_SOURCES);
+    this.purgeDisabledSources();
+    return this.updateSources(BLOCKLIST_SOURCES.filter(isBlocklistSourceEnabled));
   }
 
   /**
    * Update only the sources that are currently due based on their refresh tier.
    */
   async updateDueSources(now = Date.now()): Promise<UpdateResult> {
+    this.purgeDisabledSources();
     const dueSources = this.getSourceStatuses(now)
       .filter((status) => status.due)
       .map((status) => this.getSourceDefinition(status.name));
@@ -186,7 +282,41 @@ export class BlocklistUpdater {
   }
 
   getSourceStatuses(now = Date.now()): BlocklistSourceFreshness[] {
-    return this.db.getBlocklistSourceFreshnessSnapshot(BLOCKLIST_SOURCES, now);
+    return this.db.getBlocklistSourceFreshnessSnapshot(BLOCKLIST_SOURCES, now).map((status) => {
+      const disabledReason = getBlocklistSourceDisabledReason(this.getSourceDefinition(status.name));
+      return {
+        ...status,
+        due: disabledReason === null && status.due,
+        enabled: disabledReason === null,
+        disabledReason,
+      };
+    });
+  }
+
+  /**
+   * Remove stored entries and cache files of sources that cannot run (missing
+   * credential) and of retired feeds, so stale data stops blocking requests.
+   * A source that is enabled but fails transiently keeps its last good data.
+   */
+  purgeDisabledSources(): void {
+    for (const fileName of RETIRED_CACHE_FILE_NAMES) {
+      this.removeCacheFile(fileName);
+    }
+
+    for (const source of BLOCKLIST_SOURCES) {
+      if (isBlocklistSourceEnabled(source)) continue;
+      this.db.syncBlocklistSource(source.name, [], source.category);
+      if (this.removeCacheFile(source.cacheFileName)) {
+        log.info(`${source.name}: disabled (no auth key), cached and stored entries purged`);
+      }
+    }
+  }
+
+  private removeCacheFile(fileName: string): boolean {
+    const filePath = path.join(this.dataDir, fileName);
+    if (!fs.existsSync(filePath)) return false;
+    fs.unlinkSync(filePath);
+    return true;
   }
 
   hasDueSources(now = Date.now()): boolean {
@@ -206,7 +336,7 @@ export class BlocklistUpdater {
 
       try {
         log.info(`Downloading ${source.name} from ${source.url}...`);
-        const content = await this.download(source.url);
+        const content = await this.download(resolveSourceUrl(source));
         const filePath = path.join(this.dataDir, source.cacheFileName);
         fs.writeFileSync(filePath, content);
 

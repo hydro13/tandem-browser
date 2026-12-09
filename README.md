@@ -337,6 +337,14 @@ domain is in the agent's attack surface.
 Strict layer separation means page JavaScript cannot observe or fingerprint
 the agent layer. That's not something you bolt onto Chrome after the fact.
 
+The network shield's URLhaus and ThreatFox feeds come from abuse.ch, which
+requires a free personal Auth-Key ([auth.abuse.ch](https://auth.abuse.ch/)).
+Tandem does not ship one. To enable these feeds, set `TANDEM_ABUSECH_AUTH_KEY`
+or put the key on a single line in `~/.tandem/security/abusech-auth-key`.
+Without a key the feeds are skipped and the other sources (CERT Polska,
+OpenPhish, Phishing Database) still load. abuse.ch allows free use for
+not-for-profit purposes only.
+
 ## The Browser
 
 Beyond the agent layer, Tandem Browser is a full daily-driver browser:
@@ -378,7 +386,7 @@ contributors, not yet a polished mass-user release.
 - Supported platform: Windows 11 x64
 - Secondary platform: Linux
 - Binaries: signed and notarized macOS Apple Silicon builds plus unsigned Windows x64 installer/portable builds on [GitHub Releases](https://github.com/hydro13/tandem-browser/releases), starting with Windows in v1.10.0
-- Current version: `1.11.4`
+- Current version: `1.11.5`
 - Package metadata: [package.json](package.json)
 
 ## Community

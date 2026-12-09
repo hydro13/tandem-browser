@@ -111,6 +111,7 @@ export class SecurityManager {
     this.evolution = new EvolutionEngine(this.db);
     this.threatIntel = new ThreatIntel(this.db, this.evolution);
     this.blocklistUpdater = new BlocklistUpdater(this.db, this.shield);
+    this.blocklistUpdater.purgeDisabledSources();
     this.shield.startBackgroundHydration();
 
     // Phase 7-A: Create AnalyzerManager with controlled context
