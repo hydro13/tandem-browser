@@ -158,7 +158,7 @@ That's it. Tandem publishes its own bootstrap surface — the agent reads `/agen
 
 **Windows 11 x64** — download the installer or portable build:
 
-**[Download Tandem Browser v1.11.0 →](https://github.com/hydro13/tandem-browser/releases/tag/v1.11.0)**
+**[Download the latest Tandem Browser release for Windows →](https://github.com/hydro13/tandem-browser/releases/latest)**
 
 Windows builds are official Tandem Browser downloads, but they are currently
 unsigned. Windows may show an unknown publisher or SmartScreen warning during
@@ -181,7 +181,7 @@ macOS and Windows are supported platforms. Linux is best-effort.
 
 Depending on what you want to do:
 
-- **Install Tandem** -> download [macOS v1.0.0](https://github.com/hydro13/tandem-browser/releases/tag/v1.0.0) or [Windows v1.11.0](https://github.com/hydro13/tandem-browser/releases/tag/v1.11.0), or follow Quick Start above
+- **Install Tandem** -> download [macOS v1.0.0](https://github.com/hydro13/tandem-browser/releases/tag/v1.0.0) or [Windows (latest release)](https://github.com/hydro13/tandem-browser/releases/latest), or follow Quick Start above
 - **Connect an agent** -> see [Connect Your AI Agent](#connect-your-ai-agent)
 - **Explore the API and docs** -> browse [docs/](docs/) and [docs/INDEX.md](docs/INDEX.md)
 - **See the product story and website** -> visit [tandembrowser.org](https://tandembrowser.org)
