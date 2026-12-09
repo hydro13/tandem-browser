@@ -20,6 +20,7 @@ import {
 } from './config.js';
 import { initDragDrop } from './drag-drop.js';
 import { initPanelResize, getPanelWidth, setPanelWidth } from './panel-resize.js';
+import { initSidebarFit } from './fit.js';
 import { createSetupPanel } from './panels/setup.js';
 import {
   COMMUNICATION_IDS,
@@ -220,6 +221,7 @@ import { escapeHtml } from './util.js';
       setTimeout(loadWorkspaces, 500);
       initDragDrop({ moveTabToWorkspace });
       initPanelResize();
+      initSidebarFit();
 
       document.getElementById('sidebar-items').addEventListener('click', e => {
         // Handle workspace icon clicks
