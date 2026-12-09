@@ -11,6 +11,12 @@
  *   GET    /preview/:id/meta     — metadata only (no HTML body)
  *   GET    /previews             — list all saved previews
  *   DELETE /preview/:id          — delete a preview
+ *   GET    /previews/index       — browsable HTML list of previews
+ *
+ * Auth: all routes need a Bearer token, except that the read-only page routes
+ * (`GET /preview/:id`, `GET /preview/:id/meta`, `GET /previews/index`) also
+ * accept a signed link token in `?pt=` so they can be opened in a browser tab.
+ * The API hands out those signed URLs; see `../preview-links.ts`.
  */
 
 import type { Router, Request, Response } from 'express';
@@ -22,6 +28,14 @@ import { assertSinglePathSegment, escapeHtml, resolvePathWithinRoot } from '../.
 import type { RouteContext } from '../context';
 import { createLogger } from '../../utils/logger';
 import { API_PORT } from '../../utils/constants';
+import {
+  signPreviewIndexToken,
+  signPreviewToken,
+  verifyPreviewIndexToken,
+  verifyPreviewToken,
+  withPreviewToken,
+  type PreviewLinkTarget,
+} from '../preview-links';
 
 const log = createLogger('PreviewRoutes');
 
@@ -103,14 +117,14 @@ function listPreviews(): PreviewMeta[] {
  * Inject a live-reload script into the HTML so the browser polls for updates.
  * The script checks /preview/:id/meta every 2 seconds and reloads if version changed.
  */
-function injectLiveReload(html: string, id: string, version: number): string {
+function injectLiveReload(html: string, id: string, version: number, metaPath: string): string {
   const script = `
 <script>
 (function() {
   var _version = ${version};
-  var _id = ${JSON.stringify(id)};
+  var _metaPath = ${JSON.stringify(metaPath).replace(/</g, '\\u003c')};
   setInterval(function() {
-    fetch('/preview/' + _id + '/meta')
+    fetch(_metaPath, { credentials: 'omit', cache: 'no-store' })
       .then(function(r) { return r.json(); })
       .then(function(m) { if (m.version !== _version) location.reload(); })
       .catch(function() {});
@@ -139,12 +153,46 @@ function getBaseUrl(req: Request, ctx: RouteContext): string {
   return `http://${host}`;
 }
 
+/** Relative path of a preview page, including its signed link token. */
+function signedPreviewPath(preview: PreviewMeta, suffix = ''): string {
+  return withPreviewToken(`/preview/${encodeURIComponent(preview.id)}${suffix}`, signPreviewToken(preview.id, preview.createdAt));
+}
+
+/** Absolute, shareable preview URL (signed). */
+function signedPreviewUrl(req: Request, ctx: RouteContext, preview: PreviewMeta): string {
+  return `${getBaseUrl(req, ctx)}${signedPreviewPath(preview)}`;
+}
+
+/** Keep the signed link token out of Referer headers and caches. */
+function setPreviewPageHeaders(res: Response): void {
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'no-store');
+}
+
+/**
+ * Check a signed preview link token for a read-only preview route.
+ * Used by the API auth middleware for callers without a Bearer token.
+ */
+export function isPreviewLinkAuthorized(target: PreviewLinkTarget, token: string): boolean {
+  try {
+    if (target.kind === 'index') return verifyPreviewIndexToken(token);
+    const id = assertSinglePathSegment(target.id, 'preview ID');
+    const preview = readPreview(id);
+    if (!preview || typeof preview.createdAt !== 'string') return false;
+    return verifyPreviewToken(token, preview.id, preview.createdAt);
+  } catch {
+    return false;
+  }
+}
+
 export function registerPreviewRoutes(router: Router, ctx: RouteContext): void {
 
   // List all previews
-  router.get('/previews', (_req: Request, res: Response) => {
+  router.get('/previews', (req: Request, res: Response) => {
     try {
-      res.json({ previews: listPreviews() });
+      const previews = listPreviews().map(p => ({ ...p, url: signedPreviewUrl(req, ctx, p) }));
+      const indexUrl = `${getBaseUrl(req, ctx)}${withPreviewToken('/previews/index', signPreviewIndexToken())}`;
+      res.json({ previews, indexUrl });
     } catch (e) {
       handleRouteError(res, e);
     }
@@ -182,7 +230,7 @@ export function registerPreviewRoutes(router: Router, ctx: RouteContext): void {
       writePreview(preview);
       log.info(`Preview created: ${id}`);
 
-      const url = `${getBaseUrl(req, ctx)}/preview/${id}`;
+      const url = signedPreviewUrl(req, ctx, preview);
 
       // Open in a new tab by default (openTab defaults to true)
       if (openTab !== false) {
@@ -228,7 +276,7 @@ export function registerPreviewRoutes(router: Router, ctx: RouteContext): void {
       writePreview(updated);
       log.info(`Preview updated: ${id} (v${updated.version})`);
 
-      res.json({ ok: true, id, version: updated.version, url: `${getBaseUrl(req, ctx)}/preview/${id}` });
+      res.json({ ok: true, id, version: updated.version, url: signedPreviewUrl(req, ctx, updated) });
     } catch (e) {
       handleRouteError(res, e);
     }
@@ -245,6 +293,7 @@ export function registerPreviewRoutes(router: Router, ctx: RouteContext): void {
         return;
       }
       const { html: _html, ...meta } = preview;
+      res.setHeader('Cache-Control', 'no-store');
       res.json(meta);
     } catch (e) {
       handleRouteError(res, e);
@@ -261,12 +310,12 @@ export function registerPreviewRoutes(router: Router, ctx: RouteContext): void {
         res.status(404).send(`<!DOCTYPE html><html><body>
           <h1>Preview not found</h1>
           <p>No preview with id <code>${escapeHtml(id)}</code> exists.</p>
-          <p><a href="/previews">View all previews</a></p>
         </body></html>`);
         return;
       }
 
-      const html = injectLiveReload(preview.html, preview.id, preview.version);
+      const html = injectLiveReload(preview.html, preview.id, preview.version, signedPreviewPath(preview, '/meta'));
+      setPreviewPageHeaders(res);
       res.type('html').send(html);
     } catch (e) {
       handleRouteError(res, e);
@@ -297,13 +346,14 @@ export function registerPreviewRoutes(router: Router, ctx: RouteContext): void {
       const previews = listPreviews();
       const rows = previews.map(p => `
         <tr>
-          <td><a href="/preview/${p.id}">${p.title}</a></td>
-          <td><code>${p.id}</code></td>
-          <td>${new Date(p.updatedAt).toLocaleString()}</td>
-          <td>v${p.version}</td>
-          ${p.inspiration ? `<td><a href="${p.inspiration}" target="_blank">source</a></td>` : '<td>—</td>'}
+          <td><a href="${escapeHtml(signedPreviewPath(p))}">${escapeHtml(p.title)}</a></td>
+          <td><code>${escapeHtml(p.id)}</code></td>
+          <td>${escapeHtml(new Date(p.updatedAt).toLocaleString())}</td>
+          <td>v${escapeHtml(String(p.version))}</td>
+          ${p.inspiration && /^https?:\/\//i.test(p.inspiration) ? `<td><a href="${escapeHtml(p.inspiration)}" target="_blank" rel="noopener noreferrer">source</a></td>` : '<td>—</td>'}
         </tr>`).join('');
 
+      setPreviewPageHeaders(res);
       res.type('html').send(`<!DOCTYPE html>
 <html>
 <head>

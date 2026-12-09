@@ -2,6 +2,33 @@
 
 All notable changes to Tandem Browser will be documented in this file.
 
+## [v1.11.8] - 2026-12-09
+
+### Security
+
+- **Preview routes no longer work without auth** (`src/api/server.ts`,
+  `src/api/routes/previews.ts`, `src/api/preview-links.ts`). Every
+  `/preview*` route was public, so anyone who could reach the API port (LAN or
+  tailnet) could read, list, create, change and delete previews, and creating a
+  preview opened its HTML in a new Tandem tab.
+  - `POST /preview`, `PUT /preview/:id`, `DELETE /preview/:id` and
+    `GET /previews` now need `Authorization: Bearer <token>`.
+  - `GET /preview/:id`, `GET /preview/:id/meta` and `GET /previews/index`
+    accept a Bearer token or a signed link token in `?pt=`. The token is an
+    HMAC over the preview id and creation time, keyed from the local API token:
+    it opens only that one preview, survives restarts, stops working when the
+    preview is deleted, and is revoked for all previews when
+    `~/.tandem/api-token` is rotated.
+  - Create, update and list responses return the signed URL (`url`), and the
+    list also returns a signed `indexUrl`. The live-reload script polls the
+    signed meta URL.
+  - Preview pages are sent with `Referrer-Policy: no-referrer` and
+    `Cache-Control: no-store`, so the link token does not leak to resources the
+    preview loads. The index page now escapes titles and only links `http(s)`
+    inspiration URLs.
+  - Old preview URLs without `?pt=` (bookmarks, restored tabs) return 401; get
+    a fresh link from `GET /previews` or the `tandem_preview_list` MCP tool.
+
 ## [v1.11.7] - 2026-12-09
 
 ### Packaging

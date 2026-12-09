@@ -255,7 +255,9 @@ Routes:
 - `POST /preview` creates a preview and opens it in a new tab by default
 - `PUT /preview/:id` updates it and increments its version
 - `GET /preview/:id` serves the preview HTML with injected live reload polling
-- preview pages are public routes so they can be opened directly in a browser tab
+- create, update, delete and the JSON list (`GET /previews`) need a Bearer token
+- the page routes (`GET /preview/:id`, `GET /preview/:id/meta`, `GET /previews/index`) also accept a signed link token in `?pt=`, so they open in a browser tab without a header; create/update/list responses return these signed URLs (`url`, `indexUrl`)
+- a link token opens only its own preview, stops working when the preview is deleted, and is revoked when `~/.tandem/api-token` is rotated
 
 ## `GET /active-tab/context`
 

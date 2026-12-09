@@ -430,7 +430,7 @@ See \`GET ${baseUrl}/agent/manifest\` for the full list of 300+ endpoints.
         previews: {
           list: { method: 'GET', path: '/previews', description: 'List previews' },
           create: { method: 'POST', path: '/preview', description: 'Create live HTML preview' },
-          get: { method: 'GET', path: '/preview/:id', description: 'View preview' },
+          get: { method: 'GET', path: '/preview/:id', description: 'View preview (Bearer, or the signed ?pt= URL returned by create/update/list)' },
           update: { method: 'PUT', path: '/preview/:id', description: 'Update preview (live refresh)' },
           delete: { method: 'DELETE', path: '/preview/:id', description: 'Delete preview' },
         },
