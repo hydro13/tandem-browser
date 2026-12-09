@@ -2,6 +2,22 @@
 
 All notable changes to Tandem Browser will be documented in this file.
 
+## [v1.11.6] - 2026-12-09
+
+### Fixed
+
+- **Sidebar strip no longer shows a scrollbar** (`shell/css/sidebar.css`,
+  `shell/js/sidebar/fit.js`) — with several workspaces and messengers the
+  fixed 38px items did not fit on shorter windows, so `.sidebar-items` showed a
+  scrollbar that took ~15px of the 48px strip and clipped the icons.
+  - All vertical sizes in the strip (items, icons, gaps, separators, group
+    headers, footer buttons) are now `calc(<size> * var(--sb-scale))`.
+  - A ResizeObserver measures available vs. needed height and sets
+    `--sb-scale` between 0.7 and 1, so the strip shrinks to fit the window and
+    grows back when there is room. Works in narrow and wide mode.
+  - The scrollbar is hidden on every platform; below the 0.7 floor the list
+    can still be scrolled with the wheel or trackpad.
+
 ## [v1.11.5] - 2026-12-09
 
 ### Fixed

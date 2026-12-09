@@ -36,11 +36,11 @@
       width: 220px;
     }
     .sidebar[data-state="wide"] .sidebar-item-label { display: block; }
-    .sidebar[data-state="wide"] .sidebar-items { overflow-x: hidden; gap: 8px; }
+    .sidebar[data-state="wide"] .sidebar-items { overflow-x: hidden; gap: calc(8px * var(--sb-scale)); }
     .sidebar[data-state="wide"] .sidebar-strip { overflow: visible; }
     .sidebar[data-state="wide"] .sidebar-item {
       width: 100%;
-      height: 38px;
+      height: calc(38px * var(--sb-scale));
       justify-content: flex-start;
       padding: 0 12px;
       box-sizing: border-box;
@@ -49,7 +49,7 @@
     }
     .sidebar[data-state="wide"] .sidebar-item.messenger-item {
       padding: 0 12px;
-      height: 38px;
+      height: calc(38px * var(--sb-scale));
       gap: 10px;
       width: 100%;
     }
@@ -64,14 +64,18 @@
       color: var(--text, #eee);
     }
     .sidebar[data-state="wide"] .sidebar-item.workspace-icon {
-      padding: 4px 10px;
+      padding: calc(4px * var(--sb-scale)) 10px;
     }
     .sidebar[data-state="wide"] .sidebar-group-header {
       display: block;
     }
 
-    /* Icon strip */
+    /* Icon strip
+       All vertical sizes in the strip scale with --sb-scale (1 = design
+       size). shell/js/sidebar/fit.js lowers it when the window is too short
+       for all items, so the strip never needs a scrollbar. */
     .sidebar-strip {
+      --sb-scale: 1;
       display: flex;
       flex-direction: column;
       background: var(--sidebar-bg, #1a1a2e);
@@ -83,11 +87,16 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 10px 0;
-      gap: 8px;
+      padding: calc(10px * var(--sb-scale)) 0;
+      gap: calc(8px * var(--sb-scale));
       overflow-y: auto;
       overflow-x: hidden;
+      /* Never show a scrollbar: on Windows/Linux (and macOS with "always show
+         scrollbars") it would eat ~15px of the 48px strip and clip the icons.
+         Wheel scrolling still works as a last resort below MIN_SCALE. */
+      scrollbar-width: none;
     }
+    .sidebar-items::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
     /* Sidebar item button */
     .sidebar-item {
@@ -95,18 +104,19 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 6px;
+      padding: calc(6px * var(--sb-scale));
       border: none;
       background: none;
       color: var(--text-dim, #888);
       cursor: pointer;
       border-radius: 10px;
-      margin: 0 6px;
+      margin: 0 auto;
       text-align: left;
       transition: background 0.15s, color 0.15s;
       position: relative;
-      width: 38px;
-      height: 38px;
+      flex-shrink: 0;
+      width: calc(38px * var(--sb-scale));
+      height: calc(38px * var(--sb-scale));
     }
     .sidebar-item:hover {
       background: var(--hover-bg);
@@ -121,8 +131,8 @@
 
     /* Utility item SVG: gray outline, white on hover/active */
     .sidebar-item:not(.messenger-item) svg {
-      width: 20px;
-      height: 20px;
+      width: calc(20px * var(--sb-scale));
+      height: calc(20px * var(--sb-scale));
       flex-shrink: 0;
     }
 
@@ -131,8 +141,8 @@
       padding: 0;
     }
     .sidebar-item.messenger-item .messenger-icon {
-      width: 30px;
-      height: 30px;
+      width: calc(30px * var(--sb-scale));
+      height: calc(30px * var(--sb-scale));
       border-radius: 8px;
       display: flex;
       align-items: center;
@@ -143,8 +153,8 @@
       transform: scale(1.1);
     }
     .sidebar-item.messenger-item svg {
-      width: 16px;
-      height: 16px;
+      width: calc(16px * var(--sb-scale));
+      height: calc(16px * var(--sb-scale));
       flex-shrink: 0;
     }
     .sidebar-item.messenger-item.active {
@@ -165,16 +175,17 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-dim, #888);
-      padding: 12px 10px 4px;
+      padding: calc(12px * var(--sb-scale)) 10px calc(4px * var(--sb-scale));
       margin: 0;
     }
-    .sidebar-group-header:first-child { padding-top: 4px; }
+    .sidebar-group-header:first-child { padding-top: calc(4px * var(--sb-scale)); }
 
     /* Messenger separator lijn */
     .sidebar-separator {
       height: 1px;
+      flex-shrink: 0;
       background: var(--border-color);
-      margin: 10px 6px;
+      margin: calc(10px * var(--sb-scale)) 6px;
     }
 
     /* Tooltip in narrow mode */
@@ -198,20 +209,22 @@
 
     /* Footer knoppen */
     .sidebar-footer {
-      padding: 8px 4px;
+      padding: calc(8px * var(--sb-scale)) 4px;
       border-top: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      flex-shrink: 0;
+      gap: calc(2px * var(--sb-scale));
     }
     .sidebar-footer-btn {
       background: none;
       border: none;
       color: var(--text-dim, #aaa);
       cursor: pointer;
-      padding: 8px;
+      padding: calc(8px * var(--sb-scale)) 8px;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: calc(14px * var(--sb-scale));
+      line-height: 1.2;
       position: relative;
     }
     .sidebar-footer-btn:hover { background: var(--hover-bg-subtle); color: var(--text, #fff); }
@@ -221,7 +234,7 @@
       width: 100%;
       justify-content: flex-start;
       padding: 0 12px;
-      height: 38px;
+      height: calc(38px * var(--sb-scale));
       box-sizing: border-box;
       display: flex;
       align-items: center;
@@ -460,8 +473,8 @@
 
     /* === WORKSPACE STRIP ICONS (Section 1 of sidebar) === */
     .workspace-icon .workspace-icon-inner {
-      width: 36px;
-      height: 36px;
+      width: calc(36px * var(--sb-scale));
+      height: calc(36px * var(--sb-scale));
       border-radius: 8px;
       display: flex;
       align-items: center;
@@ -484,15 +497,15 @@
     .ws-strip-inactive .workspace-svg-icon { color: var(--text-dim); }
     .ws-strip-inactive:hover .workspace-svg-icon { color: var(--text); }
     .workspace-svg-icon {
-      width: 20px;
-      height: 20px;
+      width: calc(20px * var(--sb-scale));
+      height: calc(20px * var(--sb-scale));
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .workspace-svg-icon svg {
-      width: 20px;
-      height: 20px;
+      width: calc(20px * var(--sb-scale));
+      height: calc(20px * var(--sb-scale));
     }
     .workspace-emoji-icon {
       font-size: 16px;
@@ -507,7 +520,7 @@
       opacity: 1;
     }
     .workspace-add-icon {
-      font-size: 18px;
+      font-size: calc(18px * var(--sb-scale));
       color: var(--text-dim, #888);
     }
 
