@@ -29,6 +29,10 @@ export function resetMiscRouteStateForTests(): void {
  * @param router - Express router to attach routes to
  * @param ctx - shared manager registry and main BrowserWindow
  */
+function getAppVersion(): string | undefined {
+  try { return app.getVersion(); } catch { return undefined; }
+}
+
 export function registerMiscRoutes(router: Router, ctx: RouteContext): void {
 
   // ═══════════════════════════════════════════════
@@ -38,6 +42,14 @@ export function registerMiscRoutes(router: Router, ctx: RouteContext): void {
   router.get('/status', async (_req: Request, res: Response) => {
     try {
       const tab = ctx.tabManager.getActiveTab();
+      // /status is a public route (health check for remote agents on the LAN
+      // or tailnet). Callers without a Bearer token only learn whether Tandem
+      // is up; the active tab URL, title and viewport need a token.
+      const caller = res.locals.apiCaller as { kind?: string } | undefined;
+      if (caller?.kind === 'public-healthcheck') {
+        res.json({ ready: !!tab && !!(await getActiveWC(ctx)), version: getAppVersion() });
+        return;
+      }
       if (!tab) {
         res.json({ ready: false, tabs: 0 });
         return;
@@ -67,7 +79,7 @@ export function registerMiscRoutes(router: Router, ctx: RouteContext): void {
         loading: wc ? wc.isLoading() : false,
         activeTab: tab.id,
         tabs: ctx.tabManager.count,
-        version: (() => { try { return app.getVersion(); } catch { return undefined; } })(),
+        version: getAppVersion(),
         cloudflare: ctx.cloudflarePolicyManager.getTabPolicy(tab.webContentsId),
         viewport,
       });

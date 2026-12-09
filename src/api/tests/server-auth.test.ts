@@ -359,3 +359,40 @@ describe('TandemAPI CORS policy', () => {
     expect(allowed).toContain('x-tandem-shell-initiated');
   });
 });
+
+describe('TandemAPI public /status', () => {
+  function buildApi() {
+    const ctx = createMockContext();
+    const api = new TandemAPI({ win: ctx.win as any, registry: ctx as any });
+    const app = (api as unknown as { app: Application }).app;
+    return { app, ctx };
+  }
+
+  it('returns only ready and version without a token', async () => {
+    const { app } = buildApi();
+    const res = await request(app).get('/status');
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).filter(k => !['ready', 'version'].includes(k))).toEqual([]);
+    expect(res.body).toHaveProperty('ready');
+    expect(res.body.url).toBeUndefined();
+    expect(res.body.title).toBeUndefined();
+    expect(res.body.activeTab).toBeUndefined();
+    expect(res.body.viewport).toBeUndefined();
+  });
+
+  it('ignores an invalid Bearer token and still returns the minimal body', async () => {
+    const { app } = buildApi();
+    const res = await request(app).get('/status').set('Authorization', 'Bearer wrong');
+    expect(res.status).toBe(200);
+    expect(res.body.url).toBeUndefined();
+  });
+
+  it('returns the active tab details with the local api-token', async () => {
+    const { app } = buildApi();
+    const res = await request(app).get('/status').set('Authorization', `Bearer ${'a'.repeat(64)}`);
+    expect(res.status).toBe(200);
+    expect(res.body.url).toBe('https://example.com');
+    expect(res.body.title).toBe('Example');
+    expect(res.body.activeTab).toBe('tab-1');
+  });
+});
