@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import express from 'express';
 import type { Router } from 'express';
 import type { RouteContext } from '../context';
+import { defaultBody } from '../middleware/default-body';
 import { AgentTrustStore } from '../../security/agent-trust';
 import { CloudflarePolicyManager } from '../../cloudflare/policy-manager';
 
@@ -716,6 +717,7 @@ export function createTestApp(
 ) {
   const app = express();
   app.use(express.json());
+  app.use(defaultBody);
   const router = express.Router();
   registerFn(router, ctx);
   app.use(router);
