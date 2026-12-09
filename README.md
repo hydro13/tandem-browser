@@ -146,7 +146,7 @@ For the longer version, see [docs/tandem-browser-vs-webmcp.md](docs/tandem-brows
 
 **macOS Apple Silicon (M1+)** — download the signed and notarized binary:
 
-**[Download Tandem Browser v1.0.0 →](https://github.com/hydro13/tandem-browser/releases/tag/v1.0.0)**
+**[Download Tandem Browser v1.11.7 →](https://github.com/hydro13/tandem-browser/releases/tag/v1.11.7)** (`tandem-browser-1.11.7-arm64.dmg`)
 
 1. Open the `.dmg`, drag Tandem Browser to Applications, launch it
 2. Open **Settings → Connected Agents** and scroll to *Connect your AI to Tandem*
@@ -181,7 +181,7 @@ macOS and Windows are supported platforms. Linux is best-effort.
 
 Depending on what you want to do:
 
-- **Install Tandem** -> download [macOS v1.0.0](https://github.com/hydro13/tandem-browser/releases/tag/v1.0.0) or [Windows (latest release)](https://github.com/hydro13/tandem-browser/releases/latest), or follow Quick Start above
+- **Install Tandem** -> download [macOS v1.11.7](https://github.com/hydro13/tandem-browser/releases/tag/v1.11.7) or [Windows (latest release)](https://github.com/hydro13/tandem-browser/releases/latest), or follow Quick Start above
 - **Connect an agent** -> see [Connect Your AI Agent](#connect-your-ai-agent)
 - **Explore the API and docs** -> browse [docs/](docs/) and [docs/INDEX.md](docs/INDEX.md)
 - **See the product story and website** -> visit [tandembrowser.org](https://tandembrowser.org)

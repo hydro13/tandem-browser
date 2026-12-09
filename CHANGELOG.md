@@ -4,6 +4,13 @@ All notable changes to Tandem Browser will be documented in this file.
 
 ## [v1.11.7] - 2026-12-09
 
+### Packaging
+
+- **Signed and notarized macOS Apple Silicon DMG** for v1.11.7, attached to
+  the GitHub release after the Windows builds. It was built and notarized by
+  hand; the steps are in `docs/release-macos.md`. README and website macOS
+  download links now point to v1.11.7 instead of v1.0.0.
+
 ### Fixed
 
 - **Chrome bookmark sync imported 0 bookmarks** (`src/import/chrome-importer.ts`) —
