@@ -5,7 +5,7 @@ It is based on the current code in `src/api/routes/` and related modules.
 
 ## Route Count
 
-Tandem currently exposes `302` HTTP routes across the API and security route
+Tandem currently exposes `359` HTTP routes across the API and security route
 modules.
 
 ## Blocklist Sources (v1.11.5)

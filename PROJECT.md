@@ -11,7 +11,7 @@ alone.
 
 The browser runs two things in parallel. The human uses it like any other browser
 while AI agents operate through a built-in **MCP server** (257 tools) or a
-**300+ endpoint HTTP API** for navigation, interaction, data extraction,
+**350+ endpoint HTTP API** for navigation, interaction, data extraction,
 automation, sessions, sync, extensions, and developer tooling. Local agents can
 use MCP or HTTP. Remote agents on the same Tailscale network connect via HTTP
 and authenticate through Tandem's pairing system. Websites see a normal Chrome
@@ -112,7 +112,7 @@ Within the product UI, the right-side assistant surface is called the Wingman pa
 │                      ▼                                          │
 │  ┌────────────────────────────────────────────────────────────┐ │
 │  │  Tandem HTTP API — configured port, default 8765 (Express) │ │
-│  │  300+ route handlers across 16 route modules               │ │
+│  │  350+ route handlers across 25 route modules               │ │
 │  │                                                            │ │
 │  │  Navigation, Content, Interaction, Tabs, Screenshots       │ │
 │  │  Sessions, Workspaces, Sidebar, Pinboards, Sync            │ │

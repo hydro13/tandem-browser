@@ -21,7 +21,7 @@ Tandem Browser is now public.
 
 Tandem Browser is a local-first browser built for human-AI collaboration on the local
 machine. The human browses normally. Any AI agent that speaks MCP (257 tools) or
-HTTP (300+ endpoints) can operate inside the same real browser context for
+HTTP (350+ endpoints) can operate inside the same real browser context for
 navigation, extraction, automation, screenshots, session work, and observability,
 while websites continue to see a normal Chromium browser instead of an "AI
 browser" fingerprint.

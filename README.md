@@ -48,7 +48,7 @@ agent layer, because when an AI has access to a real browser, a hidden
 instruction in a page is remote code execution without an exploit.
 
 Connect via **MCP** (Claude Code, Claude Desktop, Cursor, Windsurf, Ollama,
-any MCP client) or a **300+ endpoint HTTP API**. The everyday version of the
+any MCP client) or a **350+ endpoint HTTP API**. The everyday version of the
 pitch: it feels like going on the internet with a brilliant teammate — not
 like using a chatbot parked next to a browser.
 
@@ -253,12 +253,14 @@ curl -sS "$API/tabs/list" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-300+ endpoints for everything the MCP tools can do, plus lower-level access.
+350+ endpoints for everything the MCP tools can do, plus lower-level access.
 
 ### On another machine (Tailscale)
 
 Remote agents connect over a private Tailscale network. Both machines must be
-on the same tailnet. Tandem is never exposed to the public internet.
+on the same tailnet. The API listens on all network interfaces so remote agents
+can connect, and requires a token for all but a few discovery routes; do not
+expose its port to the public internet.
 
 1. Open **Settings -> Connected Agents**
 2. Choose **On another machine**
@@ -287,7 +289,7 @@ Connected Agents UI.
 
 **HTTP API** works the same way as local, using the binding token as Bearer auth.
 
-Both transports give remote agents the same 257 tools and 300+ endpoints as local agents.
+Both transports give remote agents the same 257 tools and 350+ endpoints as local agents.
 
 <details>
 <summary>Manual pairing (for scripts or custom tooling)</summary>

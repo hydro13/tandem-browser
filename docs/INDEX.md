@@ -23,7 +23,7 @@ Read these files in this order:
 | `src/main.ts` | App lifecycle, window creation, manager instantiation |
 | `src/registry.ts` | Central manager registry — **read this to understand the system** |
 | `src/api/server.ts` | Express API bootstrap, route registration |
-| `src/mcp/server.ts` | MCP server entry point (236 tools) |
+| `src/mcp/server.ts` | MCP server entry point (257 tools) |
 | `src/preload.ts` | contextBridge API surface for renderer |
 
 ### Modules (src/)
@@ -34,7 +34,7 @@ Each module is a self-contained subsystem with its own manager.
 |--------|----------|---------------|
 | `activity/` | `tracker.ts`, `wingman-stream.ts` | User activity tracking, Wingman awareness stream |
 | `agents/` | `task-manager.ts`, `tab-lock-manager.ts` | Agent task approval, tab locking for multi-agent |
-| `api/` | `server.ts`, `routes/` | Express HTTP API (300+ endpoints) |
+| `api/` | `server.ts`, `routes/` | Express HTTP API (350+ endpoints) |
 | `auth/` | `login-manager.ts` | Login detection, auth state tracking |
 | `behavior/` | `observer.ts` | Learn user browsing patterns for humanized automation |
 | `bookmarks/` | `manager.ts` | Bookmark tree, CRUD, search |
@@ -58,7 +58,7 @@ Each module is a self-contained subsystem with its own manager.
 | `integrations/` | `google-photos.ts` | Google Photos upload for screenshots |
 | `ipc/` | (multiple) | IPC channel definitions and handlers |
 | `locators/` | `finder.ts` | Semantic element finding (by label, text, role) |
-| `mcp/` | `server.ts`, `tools/` | MCP server with 236 tools across 32 files |
+| `mcp/` | `server.ts`, `tools/` | MCP server with 257 tools across 34 files |
 | `memory/` | `site-memory.ts`, `form-memory.ts` | Per-site notes, encrypted form field recall |
 | `menu/` | (multiple) | Application menu (File, Edit, View, etc.) |
 | `network/` | `inspector.ts`, `mocker.ts` | Network logging, HAR export, request mocking |

@@ -178,7 +178,7 @@ footer a:hover{color:var(--text2)}
         "Model-agnostic via MCP",
         "Same-session human and AI co-browsing",
         "250+ MCP tools",
-        "300+ HTTP endpoints",
+        "350+ HTTP endpoints",
         "8-layer security pipeline",
         "Tailscale-based remote agent support",
         "Works with Claude, GPT, Gemini, OpenClaw, Ollama, LM Studio"
@@ -263,7 +263,7 @@ footer a:hover{color:var(--text2)}
           "name": "Is Tandem safe against prompt injection?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests."
+            "text": "Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and more than 500 automated security tests."
           }
         },
         {
@@ -279,7 +279,7 @@ footer a:hover{color:var(--text2)}
           "name": "Can multiple AI agents use Tandem at the same time?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Tandem Browser supports multiple agents and a human working simultaneously in the same browser. Each agent gets its own workspace; all share the same tabs, cookies, and sessions. Tab locks prevent conflicts. Agents can run locally or connect remotely over Tailscale — Tandem Browser is never exposed to the public internet."
+            "text": "Yes. Tandem Browser supports multiple agents and a human working simultaneously in the same browser. Each agent gets its own workspace; all share the same tabs, cookies, and sessions. Tab locks prevent conflicts. Agents can run locally or connect remotely over a private Tailscale network. API calls need a token, and the API is not meant to be exposed to the public internet."
           }
         },
         {
@@ -330,9 +330,9 @@ footer a:hover{color:var(--text2)}
 <h1>The browser becomes a <em>programmable workspace</em> where human intent and AI capability meet.</h1>
 <p>Tandem Browser is built around a simple shift: the AI is not a sidebar talking <em>about</em> your browser, it is <em>inside</em> it. Same tabs, same cookies, same logged-in sessions, same page you are looking at right now. Reading the accessibility tree, watching the network, writing live styles, handing back to you when something needs a human. It turns the web that already exists into something agents can actually operate on — no per-site API, no RPA rig, no screenshot loop. The real browser, as a shared human-AI symbiotic runtime.</p>
 <div class="hero-stats">
-<div class="stat"><span class="stat-num">513</span><span class="stat-label">GitHub stars</span></div>
+<div class="stat"><span class="stat-num" data-gh-stars>639</span><span class="stat-label">GitHub stars</span></div>
 <div class="stat"><span class="stat-num">257</span><span class="stat-label">MCP tools</span></div>
-<div class="stat"><span class="stat-num">300+</span><span class="stat-label">HTTP endpoints</span></div>
+<div class="stat"><span class="stat-num">350+</span><span class="stat-label">HTTP endpoints</span></div>
 <div class="stat"><span class="stat-num">8</span><span class="stat-label">Security layers</span></div>
 </div>
 <div class="hero-actions">
@@ -429,7 +429,7 @@ footer a:hover{color:var(--text2)}
 </div>
 <div class="concept-block">
 <h3>Not cloud-hosted &ldquo;AI agent SaaS&rdquo;</h3>
-<p>Your browser, your machine, your sessions, your data. Remote agents reach you only over your private Tailscale network. Nothing about your browsing is shipped to a Tandem Browser backend — there isn&apos;t one.</p>
+<p>Your browser, your machine, your sessions, your data. Remote agents connect over your private Tailscale network with a token. Nothing about your browsing is shipped to a Tandem Browser backend — there isn&apos;t one.</p>
 </div>
 </div>
 </section>
@@ -574,7 +574,7 @@ footer a:hover{color:var(--text2)}
 <div class="sec-layer"><div class="num">Layer 7</div><div class="name">EvolutionEngine</div></div>
 <div class="sec-layer"><div class="num">Layer 8</div><div class="name">PromptInjection</div></div>
 </div>
-<p style="font-size:.78rem;color:var(--text3);margin-top:1rem">Hourly phishing &amp; malware blocklists &middot; YARA-style threat rules &middot; AST fingerprinting &middot; Shannon entropy detection &middot; Confidence-weighted pipeline &middot; 51 automated tests</p>
+<p style="font-size:.78rem;color:var(--text3);margin-top:1rem">Auto-updating phishing &amp; malware blocklists &middot; YARA-style threat rules &middot; AST fingerprinting &middot; Shannon entropy detection &middot; Confidence-weighted pipeline &middot; 500+ security tests</p>
 <p style="font-size:.72rem;color:var(--text3);margin-top:.5rem">Blocklist feeds: CERT Polska, OpenPhish, Phishing Database and Steven Black load without setup. abuse.ch URLhaus and ThreatFox need a free personal Auth-Key from <a href="https://auth.abuse.ch/">auth.abuse.ch</a>, set in <code>TANDEM_ABUSECH_AUTH_KEY</code> or <code>~/.tandem/security/abusech-auth-key</code>.</p>
 </section>
 
@@ -608,7 +608,7 @@ footer a:hover{color:var(--text2)}
 <h3>Copy the instructions into your AI</h3>
 <p>Tandem generates a ready-to-paste block. Copy it and give it to your AI agent. That&apos;s it &mdash; the agent reads Tandem&apos;s bootstrap surface and connects automatically.</p>
 <p style="margin-top:.4rem"><strong>Bring any AI.</strong> Claude, GPT, OpenClaw, local Ollama, LM Studio, custom scripts &mdash; anything that speaks MCP or HTTP works. Swap models, combine models, run fully offline. The browser doesn&apos;t care which AI you bring.</p>
-<p style="margin-top:.4rem"><strong>Same machine:</strong> MCP via stdio (257 tools) or HTTP API (300+ endpoints).<br>
+<p style="margin-top:.4rem"><strong>Same machine:</strong> MCP via stdio (257 tools) or HTTP API (350+ endpoints).<br>
 <strong>Another machine:</strong> MCP via Streamable HTTP or HTTP API over a private Tailscale network.</p>
 </div>
 </div>
@@ -708,7 +708,7 @@ footer a:hover{color:var(--text2)}
 
 <details class="faq-item">
 <summary>Is Tandem safe against prompt injection?</summary>
-<p>Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and 51 automated tests.</p>
+<p>Tandem Browser ships an 8-layer security pipeline between every byte of external content and the agent: NetworkShield, OutboundGuard, ContentAnalyzer, ScriptGuard, BehaviorMonitor, Gatekeeper AI, EvolutionEngine, and a dedicated PromptInjection layer. It includes curated phishing and malware blocklists (CERT Polska, OpenPhish, Phishing Database, Steven Black, and abuse.ch URLhaus and ThreatFox with your own free abuse.ch key), YARA-style rules, AST fingerprinting, Shannon entropy detection, and more than 500 automated security tests.</p>
 </details>
 
 <details class="faq-item">
@@ -718,7 +718,7 @@ footer a:hover{color:var(--text2)}
 
 <details class="faq-item">
 <summary>Can multiple AI agents use Tandem at the same time?</summary>
-<p>Yes. Tandem Browser supports multiple agents and a human working simultaneously in the same browser. Each agent gets its own workspace; all share the same tabs, cookies, and sessions. Tab locks prevent conflicts. Agents can run locally or connect remotely over Tailscale — Tandem Browser is never exposed to the public internet.</p>
+<p>Yes. Tandem Browser supports multiple agents and a human working simultaneously in the same browser. Each agent gets its own workspace; all share the same tabs, cookies, and sessions. Tab locks prevent conflicts. Agents can run locally or connect remotely over a private Tailscale network. API calls need a token, and the API is not meant to be exposed to the public internet.</p>
 </details>
 
 <details class="faq-item">
@@ -747,5 +747,6 @@ footer a:hover{color:var(--text2)}
 </div>
 </footer>
 
+<script src="/gh-stats.js" defer></script>
 </body>
 </html>

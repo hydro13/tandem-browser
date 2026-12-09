@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>API Reference — Tandem Browser</title>
-<meta name="description" content="Complete HTTP API reference for Tandem Browser. 280+ endpoints across 19 route domains. Browse, click, type, extract, automate.">
+<meta name="description" content="Complete HTTP API reference for Tandem Browser. 350+ endpoints across 25 route modules. Browse, click, type, extract, automate.">
 <meta property="og:title" content="Tandem Browser API Reference">
-<meta property="og:description" content="280+ HTTP endpoints for AI-human browser collaboration. Full programmatic control.">
+<meta property="og:description" content="350+ HTTP endpoints for AI-human browser collaboration. Full programmatic control.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tandembrowser.org/api">
 <link rel="canonical" href="https://tandembrowser.org/api">
@@ -115,8 +115,8 @@ footer a:hover{color:var(--text2)}
 <h1>Full programmatic control over a real browser</h1>
 <p>Default port <code style="background:var(--bg3);padding:.15rem .4rem;border-radius:3px;font-size:.8rem;color:var(--green)">8765</code>, configurable in Tandem Settings. Accessible locally and remotely over Tailscale/private overlay networks. Authenticate with <code style="background:var(--bg3);padding:.15rem .4rem;border-radius:3px;font-size:.8rem;color:var(--green)">Authorization: Bearer &lt;token&gt;</code>.</p>
 <div class="hero-stats">
-<div class="stat"><span class="stat-num">280+</span><span class="stat-label">Endpoints</span></div>
-<div class="stat"><span class="stat-num">19</span><span class="stat-label">Domains</span></div>
+<div class="stat"><span class="stat-num">350+</span><span class="stat-label">Endpoints</span></div>
+<div class="stat"><span class="stat-num">25</span><span class="stat-label">Route modules</span></div>
 <div class="stat"><span class="stat-num">257</span><span class="stat-label">MCP tools</span></div>
 </div>
 </div>
@@ -136,15 +136,16 @@ footer a:hover{color:var(--text2)}
 <a href="#workspaces">Workspaces <span class="count">8</span></a>
 <a href="#pinboards">Pinboards <span class="count">11</span></a>
 <a href="#sidebar">Sidebar <span class="count">6</span></a>
-<a href="#data">Data <span class="count">36</span></a>
+<a href="#data">Data <span class="count">27</span></a>
 <a href="#extensions">Extensions <span class="count">18</span></a>
 <a href="#clipboard">Clipboard <span class="count">4</span></a>
 <a href="#awareness">Awareness <span class="count">2</span></a>
-<a href="#media">Media <span class="count">24</span></a>
+<a href="#media">Media <span class="count">32</span></a>
 <a href="#previews">Previews <span class="count">7</span></a>
 <a href="#sync">Sync <span class="count">4</span></a>
-<a href="#misc">Misc <span class="count">60+</span></a>
+<a href="#misc">Misc <span class="count">62</span></a>
 </div>
+<p style="font-size:.75rem;color:var(--text3);margin-top:1rem">Counts are the routes per module in the source. This page lists the most-used 248 routes; the Security (34), Pairing (10), Handoffs (10), Agent trust (10) and Bootstrap (5) modules are not listed here yet. Source of truth: <a href="https://github.com/hydro13/tandem-browser/tree/main/src/api/routes">src/api/routes/</a> and <code>src/security/routes.ts</code>.</p>
 </section>
 
 <div class="divider"><hr></div>
