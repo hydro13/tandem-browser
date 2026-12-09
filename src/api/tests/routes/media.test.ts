@@ -345,7 +345,8 @@ describe('Media Routes', () => {
         expect(res.status).toBe(200);
         expect(Buffer.from(res.body).toString()).toBe('png-bytes');
       } finally {
-        realFs.rmSync(dir, { recursive: true, force: true });
+        // Windows may still hold the served file briefly after the response ends.
+        realFs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
       }
     });
   });
