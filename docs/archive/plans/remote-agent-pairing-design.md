@@ -1,7 +1,7 @@
 # Design: Remote Agent Pairing for Tandem Browser
 
 > **Date:** 2026-04-15
-> **Status:** Draft
+> **Status:** Implemented (archived 2026-12-09) — see `src/pairing/manager.ts` and `src/api/routes/pairing.ts`
 > **Effort:** Hard (1-2wk)
 > **Author:** Kees, based on Robin's Kanbu pairing model
 

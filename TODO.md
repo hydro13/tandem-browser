@@ -4,7 +4,7 @@
 > Historical release summaries belong in `CHANGELOG.md`.
 > Architecture and product context belong in `PROJECT.md`.
 
-Last updated: August 16, 2026
+Last updated: December 9, 2026
 
 ## Purpose
 
@@ -47,6 +47,11 @@ Last updated: August 16, 2026
 - [x] Reduce the first high-signal GitHub CodeQL security backlog: fix the bearer-token ReDoS, new-tab and OAuth callback XSS paths, URL substring checks in auth/search heuristics, path containment for session/workflow/import/update files, and baseline API rate limiting on the most sensitive flagged routes
 - [x] Fix the `Snoze` typo in `docs/research/opera-browser-research.md` and do a quick spell-check in the same tab-snoozing section
 - [x] Harden extension update version comparison in `src/extensions/update-checker.ts`; `isNewerVersion()` now handles uneven segment lengths and prerelease suffixes such as `1.2.3-beta`
+- [ ] Resolve the remaining dev-tooling Dependabot alerts (tar/glob/minimatch through build tools); they need major build-tool upgrades. Production `npm audit` is 0 after the December 2026 Electron 42 / Express 5 upgrades
+- [ ] Remove `src/agents/x-scout.ts`; nothing imports it
+- [ ] Settings: the "Show bookmarks bar" checkbox is hard-disabled, so the setting cannot be changed there (issue #9); enable it and apply the change live
+- [ ] Re-measure `COVERAGE-BASELINE.md` with the current vitest coverage config (the April baseline predates the Electron-only exclusions)
+- [ ] Decide on the five `Planned` designs in `docs/plans/` (ad blocker, private browsing, search in tabs, split screen, tab snoozing): add them to this backlog or archive them
 - [x] Add focused tests for extension version comparison edge cases in `src/extensions/tests/`, including `1.2` vs `1.2.0`, `1.10.0` vs `1.9.9`, and pre-release suffix input
 
 ### Codebase Hygiene
@@ -78,9 +83,9 @@ Last updated: August 16, 2026
 
 - [ ] Full multi-profile UX on top or the existing `SessionManager` isolation model
 - [ ] Windows signing and auto-update production readiness: Windows installer and portable builds are official but currently unsigned; code signing and end-to-end automatic update installation validation remain follow-up work.
-- [ ] Production-ready DMG build for macOS with current naming and metadata
+- [ ] Repeatable signed and notarized macOS DMG release for current versions; the only published macOS build is the signed `v1.0.0` DMG
 - [ ] AppImage build for Linux
-- [ ] Documentation site
+- [x] Documentation site (tandembrowser.org via GitHub Pages from `docs/`)
 - [ ] Firefox import
 
 ### Stealth
@@ -110,6 +115,16 @@ Last updated: August 16, 2026
 
 ## Recently Completed
 
+- [x] December 2026 maintenance (v1.11.5 to v1.11.7): Electron 42, Express 5,
+  MCP SDK 1.32 and a declared `zod` dependency; abuse.ch blocklists moved to the
+  v2 exports with an optional user-supplied Auth-Key
+  (`TANDEM_ABUSECH_AUTH_KEY` or `~/.tandem/security/abusech-auth-key`), CERT
+  Polska added, and the OpenPhish and Phishing Database URLs updated; the
+  sidebar strip scales to the window height without a scrollbar; Chrome
+  bookmark sync reads `AccountBookmarks` and imports into an "Imported from
+  Chrome" folder; Settings shows the running app version.
+- [x] Remote agent pairing (Tailscale) and remote MCP over Streamable HTTP
+  (`POST /mcp`); design docs moved to `docs/archive/plans/`.
 - [x] Agent bootstrap contract: pairing now returns explicit next-read links,
   `/agent/bootstrap` exposes runtime context plus the agent toolbox, and
   `/agent`, `/skill`, and `/agent/manifest` now make the required startup

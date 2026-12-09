@@ -53,11 +53,10 @@ tandem-browser/
 ├── shell/                     # Browser UI (Electron renderer)
 ├── cli/                       # tandem CLI (@hydro13/tandem-cli)
 ├── docs/                      # Public site + project documentation
-│   ├── implementations/       # Completed implementation plans
 │   ├── plans/                 # Not-yet-implemented design docs
 │   ├── templates/             # design-template.md, manager-pattern.md
 │   ├── research/              # Analyses and feature inventories
-│   └── archive/               # Historical documents
+│   └── archive/               # Historical documents and completed plans
 ├── scripts/                   # Build, launch, and consistency scripts
 ├── skill/                     # Agent skill file (SKILL.md)
 ├── tests/                     # Smoke tests (unit tests live in src/**/tests/)
@@ -75,8 +74,8 @@ tandem-browser/
 - Read the section of `TODO.md` relevant to your task so you know how it fits
   the current priorities (you do not need to read the whole file)
 - Read `ARCHITECTURE.md` for the patterns your change must follow
-- For larger features, check `docs/plans/` and `docs/implementations/` for an
-  existing design doc and read it if present
+- For larger features, check `docs/plans/` and `docs/archive/` (completed
+  plans and implementations) for an existing design doc and read it if present
 - Explore the slice you are changing **and its blast radius**: the manager,
   its tests, its wiring (`src/registry.ts`, `src/bootstrap/`), and its callers
   (API routes and MCP tools that use it). Verify what else observes the
@@ -142,12 +141,22 @@ tandem-browser/
 
 ### 5A. Release Policy
 
-- Tandem is currently a **source-only developer preview**
-- Do not publish official end-user binaries by default
-- Do not attach old local `release/` artifacts to GitHub releases
-- Source tags / GitHub releases are fine; binary releases should wait until
-  packaging, naming, signing, notarization, and update metadata are deliberate
-  and repeatable
+- Tandem is a **developer preview** distributed both as source and as GitHub
+  release binaries:
+  - **Windows 11 x64:** official but **unsigned** installer and portable
+    builds, produced by `.github/workflows/release-win.yml` when a `v*` tag is
+    pushed (or on manual dispatch). Always label them unsigned.
+  - **macOS Apple Silicon:** a signed and notarized DMG exists for `v1.0.0`;
+    later macOS builds are not published or automated yet.
+  - **Linux:** best-effort, source only.
+- Release links in README and on the website point to `releases/latest`, not
+  to a fixed tag, so they do not go stale between releases.
+- Do not create, move, or delete tags, and do not trigger release workflows,
+  unless Robin asks for a release.
+- Do not attach old local `release/` artifacts to GitHub releases; every
+  binary must come from the current tagged source.
+- Do not claim code signing, notarization, or automatic updates for a platform
+  until that pipeline exists and is repeatable.
 
 ### 6. Code Quality
 
@@ -184,8 +193,9 @@ tandem-browser/
   Existing branches are grandfathered until their phase migrates them.
 - Do not put Unix shell syntax in `package.json` scripts. Cross-platform
   launch and maintenance behavior must go through Node helpers.
-- Do not claim Windows support in README, website, `docs/llms.txt`, or release
-  notes until a real signed Windows installer and required Windows CI exist.
+- Windows 11 x64 support is public (required Windows CI, unsigned installer and
+  portable builds). README, website, `docs/llms.txt`, and release notes must
+  keep stating that the Windows builds are unsigned until code signing ships.
 - Do not break local agent bootstrap. `~/.tandem/api-token` remains a readable
   compatibility contract for local MCP/HTTP clients until a replacement
   bootstrap flow is explicitly designed and shipped.

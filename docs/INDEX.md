@@ -137,14 +137,9 @@ Each module is a self-contained subsystem with its own manager.
 
 | Directory | Contents | When to read |
 |-----------|----------|-------------|
-| [implementations/](implementations/) | Current feature implementation docs (14 features) | When working on a specific subsystem |
-| [plans/](plans/) | Design proposals for not-yet-implemented features (16 plans) | When planning new work |
-| [templates/](templates/) | Templates for new feature docs, phase files, handoffs | When starting a new feature track |
+| [plans/](plans/) | Design proposals for not-yet-implemented features | When planning new work |
+| [templates/](templates/) | Design template and manager pattern | When starting a new feature track |
 | [research/](research/) | Opera gap analysis, feature inventories | For competitive context |
-| [security-shield/](security-shield/) | Security architecture specs and phase docs | When working on security |
-| [security-upgrade/](security-upgrade/) | Security intelligence upgrade (9 phases) | When working on security evolution |
-| [Browser-extensions/](Browser-extensions/) | Extension system docs (10 phases) | When working on extensions |
-| [agent-tools/](agent-tools/) | Agent tool development (3 phases + docs) | When adding MCP/API tools |
 | [screenshots/](screenshots/) | Product screenshots for README and website | For marketing/docs |
 
 ### Reference Documentation
@@ -152,21 +147,30 @@ Each module is a self-contained subsystem with its own manager.
 | File | Contents |
 |------|----------|
 | [api-current.md](api-current.md) | Current API notes for live features |
+| [platform-support.md](platform-support.md) | Platform capability matrix (macOS, Windows, Linux) |
 | [public-launch.md](public-launch.md) | Launch copy, taglines, GitHub topics |
 
-### Internal (Historical)
+### Archive (Historical)
 
 | Directory | Contents | Note |
 |-----------|----------|------|
-| [internal/](internal/) | ROADMAP.md, STATUS.md | Historical snapshots, NOT the active backlog |
-| [archive/](archive/) | Completed/superseded docs, old plans, past code reviews | Read only for context on past decisions |
-| [temp/](temp/) | Working documents, migration notes | May be stale |
+| [archive/implementations/](archive/implementations/) | Completed feature implementation docs | Context for a specific subsystem |
+| [archive/plans/](archive/plans/) | Completed design and implementation plans, including remote agent pairing and remote MCP | Read for past design decisions |
+| [archive/security-shield/](archive/security-shield/), [archive/security-upgrade/](archive/security-upgrade/) | Security architecture specs and phase docs | When working on security history |
+| [archive/Browser-extensions/](archive/Browser-extensions/) | Extension system phase docs | When working on extensions |
+| [archive/agent-tools/](archive/agent-tools/) | Agent tool development phases | When adding MCP/API tools |
+| [archive/internal/](archive/internal/) | ROADMAP.md, STATUS.md | Historical snapshots, NOT the active backlog |
+| [archive/](archive/) | Other completed/superseded docs and past code reviews | Read only for context on past decisions |
 
 ## Website
 
 | File | Purpose |
 |------|---------|
 | [index.html](index.html) | tandembrowser.org landing page |
+| [changelog.html](changelog.html) | Release notes page (tandembrowser.org/changelog) |
+| [api.html](api.html) | API and MCP reference page |
+| [vs/](vs/) | Comparison pages |
+| [llms.txt](llms.txt), [sitemap.xml](sitemap.xml) | Machine-readable site summary and sitemap |
 | [CNAME](CNAME) | GitHub Pages domain config → tandembrowser.org |
 | [.nojekyll](.nojekyll) | Disables Jekyll processing for GitHub Pages |
 
