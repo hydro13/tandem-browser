@@ -153,6 +153,14 @@ const AUTH_KEY_LOCATIONS: Record<BlocklistAuthKeyKind, { envVar: string; fileNam
 };
 
 /**
+ * Fixed user-facing messages, kept apart from the credential lookup so nothing
+ * derived from a credential ever reaches logs or API responses.
+ */
+const MISSING_CREDENTIAL_MESSAGES: Record<BlocklistAuthKeyKind, string> = {
+  abusech: 'No abuse.ch Auth-Key configured (set TANDEM_ABUSECH_AUTH_KEY or ~/.tandem/security/abusech-auth-key)',
+};
+
+/**
  * Resolve the configured credential for a source kind, or null when none is set.
  * Read on every call so a newly added key takes effect without a restart.
  */
@@ -178,8 +186,7 @@ export function getBlocklistSourceDisabledReason(source: BlocklistSourceDefiniti
   if (!source.authKey || resolveBlocklistAuthKey(source.authKey)) {
     return null;
   }
-  const location = AUTH_KEY_LOCATIONS[source.authKey];
-  return `No ${source.authKey} auth key configured (set ${location.envVar} or ~/.tandem/security/${location.fileName})`;
+  return MISSING_CREDENTIAL_MESSAGES[source.authKey];
 }
 
 export function isBlocklistSourceEnabled(source: BlocklistSourceDefinition): boolean {
@@ -195,7 +202,7 @@ function resolveSourceUrl(source: BlocklistSourceDefinition): string {
   }
   const key = resolveBlocklistAuthKey(source.authKey);
   if (!key) {
-    throw new Error(getBlocklistSourceDisabledReason(source) ?? 'Auth key missing');
+    throw new Error(MISSING_CREDENTIAL_MESSAGES[source.authKey]);
   }
   return source.url.replace(AUTH_KEY_PLACEHOLDER, encodeURIComponent(key));
 }
