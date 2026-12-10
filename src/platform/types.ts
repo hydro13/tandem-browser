@@ -42,6 +42,12 @@ export interface ChromeImportAdapter {
     message: string;
   };
   getUnavailableStatus(profilePath?: string): ChromeImportStatus;
+  /**
+   * Turn an OS access error on Chrome's profile files into user-facing
+   * instructions, or return null when the error is not a permission problem
+   * this platform knows how to explain.
+   */
+  describeAccessError(error: unknown): string | null;
 }
 
 export interface NativeMessagingAdapter {

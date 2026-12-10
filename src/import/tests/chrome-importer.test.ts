@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { ChromeImporter } from '../chrome-importer';
-import { createDarwinChromeImportAdapter } from '../../platform/chrome-import';
+import { MACOS_CHROME_ACCESS_INSTRUCTIONS, createDarwinChromeImportAdapter, createWindowsChromeImportAdapter } from '../../platform/chrome-import';
 
 interface FixtureNode {
   id: string;
@@ -160,5 +160,39 @@ describe('ChromeImporter.importBookmarks', () => {
 
     expect(importer.startSync()).toBe(true);
     expect(importer.isSyncing()).toBe(true);
+  });
+});
+
+describe('ChromeImporter permission errors', () => {
+  it('returns macOS Full Disk Access instructions when reading is not permitted', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tandem-chrome-eperm-'));
+    const chromeBase = path.join(root, 'Chrome');
+    const profilePath = path.join(chromeBase, 'Default');
+    fs.mkdirSync(profilePath, { recursive: true });
+    writeBookmarksFile(path.join(profilePath, 'Bookmarks'), [link('5', 'Example', 'https://example.com/')]);
+    const importer = new ChromeImporter(undefined, createDarwinChromeImportAdapter(chromeBase), path.join(root, 'tandem'));
+    const readSpy = vi.spyOn(fs, 'readFileSync').mockImplementation(() => {
+      throw Object.assign(new Error(`EPERM: operation not permitted, open '${profilePath}/Bookmarks'`), { code: 'EPERM' });
+    });
+
+    try {
+      const result = importer.importBookmarks();
+      expect(result).toMatchObject({ ok: false, permissionRequired: true });
+      expect(result.error).toBe(MACOS_CHROME_ACCESS_INSTRUCTIONS);
+
+      expect(importer.startSync()).toBe(false);
+      expect(importer.isSyncing()).toBe(false);
+      expect(importer.getLastSyncError()).toMatchObject({ permissionRequired: true, error: MACOS_CHROME_ACCESS_INSTRUCTIONS });
+    } finally {
+      readSpy.mockRestore();
+      importer.destroy();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the raw error on platforms without permission guidance', () => {
+    const adapter = createWindowsChromeImportAdapter(path.join(os.tmpdir(), 'none'));
+    expect(adapter.describeAccessError(Object.assign(new Error('EPERM'), { code: 'EPERM' }))).toBeNull();
+    expect(createDarwinChromeImportAdapter().describeAccessError(new Error('boom'))).toBeNull();
   });
 });

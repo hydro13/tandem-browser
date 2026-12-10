@@ -698,6 +698,18 @@ describe('Data Routes', () => {
       expect(res.body.ok).toBe(false);
       expect(res.body.error).toMatch(/No Chrome bookmarks/);
     });
+
+    it('passes permission instructions through when the OS blocks access', async () => {
+      vi.mocked(ctx.chromeImporter.startSync).mockReturnValue(false);
+      vi.mocked(ctx.chromeImporter.isSyncing).mockReturnValue(false);
+      vi.mocked(ctx.chromeImporter.getLastSyncError).mockReturnValue({
+        ok: false, count: 0, error: 'Grant Full Disk Access', permissionRequired: true,
+      });
+
+      const res = await request(app).post('/import/chrome/sync/start').send({});
+
+      expect(res.body).toMatchObject({ ok: false, error: 'Grant Full Disk Access', permissionRequired: true });
+    });
   });
 
   describe('POST /import/chrome/sync/stop', () => {

@@ -261,6 +261,7 @@ export function createMockContext(): RouteContext {
       startSync: vi.fn().mockReturnValue(true),
       stopSync: vi.fn(),
       isSyncing: vi.fn().mockReturnValue(false),
+      getLastSyncError: vi.fn().mockReturnValue(null),
     } as any,
 
     // ── bookmarkManager ─────────────────────────

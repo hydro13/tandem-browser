@@ -44,6 +44,14 @@ export interface ChromeBookmark {
   dateAdded?: number;
 }
 
+export interface ChromeImportResult {
+  ok: boolean;
+  count: number;
+  error?: string;
+  /** True when the OS blocked access and `error` holds instructions for the user. */
+  permissionRequired?: boolean;
+}
+
 export interface ChromeHistoryEntry {
   url: string;
   title: string;
@@ -80,6 +88,7 @@ export class ChromeImporter {
   private syncDebounce: ReturnType<typeof setTimeout> | null = null;
   private configManager: ConfigManager | null = null;
   private lastSyncHash: string = '';
+  private lastSyncError: ChromeImportResult | null = null;
 
   constructor(
     configManager?: ConfigManager,
@@ -155,16 +164,24 @@ export class ChromeImporter {
   /** Start watching Chrome's bookmark files (local + Google account) for changes */
   startSync(): boolean {
     if (this.watcher) return true; // Already watching
+    this.lastSyncError = null;
 
     const profilePaths = this.getCurrentChromeProfileDataPaths();
     const bookmarkFiles = this.getExistingBookmarkFiles(profilePaths);
     if (bookmarkFiles.length === 0) {
       log.warn('📚 Chrome Bookmarks not found at:', profilePaths.bookmarksPath);
+      this.lastSyncError = { ok: false, count: 0, error: 'No Chrome bookmarks found for the selected profile' };
       return false;
     }
 
     // Do initial import
     const initial = this.importBookmarks();
+    if (initial.permissionRequired) {
+      // Watching would only fail the same way on every change; surface the fix instead.
+      log.warn('📚 Chrome bookmark sync blocked by OS permissions');
+      this.lastSyncError = initial;
+      return false;
+    }
     if (initial.ok) {
       log.info(`📚 Chrome bookmark sync started — ${initial.count} bookmarks imported from ${path.basename(this.chromeProfilePath)}`);
       this.lastSyncHash = this.hashBookmarkFiles(profilePaths);
@@ -204,6 +221,7 @@ export class ChromeImporter {
       return true;
     } catch (e) {
       log.warn('📚 Could not start Chrome bookmark sync:', e instanceof Error ? e.message : String(e));
+      this.lastSyncError = this.failureFromError(e);
       return false;
     }
   }
@@ -255,7 +273,7 @@ export class ChromeImporter {
    * user created in Tandem itself are left untouched; only the previous import
    * folder is replaced.
    */
-  importBookmarks(): { ok: boolean; count: number; error?: string } {
+  importBookmarks(): ChromeImportResult {
     try {
       const profilePaths = this.getCurrentChromeProfileDataPaths();
       const sources = this.getExistingBookmarkFiles(profilePaths);
@@ -316,9 +334,22 @@ export class ChromeImporter {
 
       return { ok: true, count };
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      return { ok: false, count: 0, error: msg };
+      return this.failureFromError(e);
     }
+  }
+
+  /** Map a thrown error to a result, preferring platform permission instructions over raw errno text. */
+  private failureFromError(e: unknown): ChromeImportResult {
+    const instructions = this.chromeImportAdapter.describeAccessError(e);
+    if (instructions) {
+      return { ok: false, count: 0, error: instructions, permissionRequired: true };
+    }
+    return { ok: false, count: 0, error: e instanceof Error ? e.message : String(e) };
+  }
+
+  /** Why the last startSync() call did not start, if it failed. */
+  getLastSyncError(): ChromeImportResult | null {
+    return this.lastSyncError;
   }
 
   private getExistingBookmarkFiles(
@@ -371,7 +402,7 @@ export class ChromeImporter {
   }
 
   /** Import Chrome history → ~/.tandem/history.json (last 1000 entries) */
-  importHistory(): { ok: boolean; count: number; error?: string } {
+  importHistory(): ChromeImportResult {
     try {
       const historyPath = this.getCurrentChromeProfileDataPaths().historyPath;
       if (!fs.existsSync(historyPath)) {
@@ -433,8 +464,7 @@ export class ChromeImporter {
 
       return { ok: true, count: entries.length };
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      return { ok: false, count: 0, error: msg };
+      return this.failureFromError(e);
     }
   }
 
