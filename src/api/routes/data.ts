@@ -364,10 +364,14 @@ export function registerDataRoutes(router: Router, ctx: RouteContext): void {
       }
       const started = ctx.chromeImporter.startSync();
       if (started) ctx.bookmarkManager.reload();
+      const failure = started ? null : ctx.chromeImporter.getLastSyncError();
       res.json({
         ok: started,
         syncing: ctx.chromeImporter.isSyncing(),
-        ...(started ? {} : { error: 'No Chrome bookmarks found for the selected profile' }),
+        ...(started ? {} : {
+          error: failure?.error ?? 'No Chrome bookmarks found for the selected profile',
+          permissionRequired: failure?.permissionRequired === true,
+        }),
       });
     } catch (e) {
       handleRouteError(res, e);

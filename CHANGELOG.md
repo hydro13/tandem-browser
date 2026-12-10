@@ -2,6 +2,23 @@
 
 All notable changes to Tandem Browser will be documented in this file.
 
+## [v1.11.10] - 2026-12-10
+
+### Fixed
+
+- **Chrome bookmark sync on macOS explains the permission it needs**
+  (`src/platform/chrome-import/index.ts`, `src/import/chrome-importer.ts`,
+  `shell/js/pages/settings.js`) — macOS privacy protection blocks reading
+  Chrome's profile until Tandem has Full Disk Access, and Settings showed only
+  a raw `EPERM: operation not permitted` toast.
+  - `ChromeImportAdapter.describeAccessError` maps `EPERM`/`EACCES` on macOS to
+    step-by-step Full Disk Access instructions; other platforms keep the raw
+    error.
+  - Starting sync no longer reports success when the first import is blocked;
+    the API returns `permissionRequired: true` with the instructions.
+  - Settings shows the instructions in a notice below Sync status that stays
+    until a sync succeeds.
+
 ## [v1.11.9] - 2026-12-09
 
 ### Security

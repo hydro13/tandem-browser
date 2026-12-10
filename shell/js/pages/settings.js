@@ -577,6 +577,24 @@ document.getElementById('cfg-chromeProfile').addEventListener('change', async ()
   }
 });
 
+// OS permission problems need steps the user has to take, so they stay on
+// screen instead of in the short-lived toast.
+function showSyncPermissionNotice(message) {
+  const notice = document.getElementById('sync-permission-notice');
+  if (!notice) return;
+  notice.textContent = message || '';
+  notice.hidden = !message;
+}
+
+function reportSyncFailure(data, fallback) {
+  if (data.permissionRequired && data.error) {
+    showSyncPermissionNotice(data.error);
+    showToast('Tandem needs permission to read Chrome ✕');
+    return;
+  }
+  showToast(data.error ? `${fallback}: ${data.error}` : `${fallback} ✕`);
+}
+
 function selectedChromeProfile() {
   return document.getElementById('cfg-chromeProfile').value || 'Default';
 }
@@ -590,7 +608,9 @@ async function startChromeSync() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
-      showToast(data.error || 'Could not start Chrome sync ✕');
+      reportSyncFailure(data, 'Could not start Chrome sync');
+    } else {
+      showSyncPermissionNotice('');
     }
   } catch {
     showToast('Could not start Chrome sync ✕');
@@ -652,9 +672,10 @@ document.getElementById('btn-syncNow').addEventListener('click', async () => {
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) {
+      showSyncPermissionNotice('');
       showToast(`${data.count || 0} bookmarks synced ✓`);
     } else {
-      showToast(data.error ? `Sync failed: ${data.error}` : 'Sync failed ✕');
+      reportSyncFailure(data, 'Sync failed');
     }
   } catch { showToast('Sync failed ✕'); }
 });

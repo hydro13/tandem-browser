@@ -145,6 +145,7 @@
     .field-info { flex: 1; }
     .field-label { font-size: 13px; font-weight: 500; }
     .field-desc { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .sync-notice { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--warning); border-radius: 8px; font-size: 12px; line-height: 1.5; color: var(--text); }
 
     select, input[type="text"], input[type="url"], input[type="number"] {
       background: var(--input-bg);
@@ -866,6 +867,7 @@
         </div>
         <button class="btn btn-secondary" id="btn-syncNow">🔄 Sync now</button>
       </div>
+      <div class="sync-notice" id="sync-permission-notice" role="alert" hidden></div>
     </div>
 
     <!-- ═══ Behavioral Learning ═══ -->
